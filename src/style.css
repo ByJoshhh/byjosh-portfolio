@@ -666,8 +666,8 @@ body.lang-es .lang-en { display: none !important; }
 .navbar__toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
 
 /* ==========================================
-   HERO — Wooting Centered Architecture
-   Large Prominent Showcase Stage + Centered Typography
+   HERO — Sculpted GFX Studio Showcase Architecture
+   Asymmetric Frame + Pre-decoded 60fps GPU Stage
    ========================================== */
 .hero {
   position: relative;
@@ -676,7 +676,7 @@ body.lang-es .lang-en { display: none !important; }
   align-items: center;
   justify-content: center;
   z-index: 1;
-  padding: 100px var(--container-padding) 60px;
+  padding: 96px var(--container-padding) 56px;
 }
 
 .wooting-hero {
@@ -685,100 +685,107 @@ body.lang-es .lang-en { display: none !important; }
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 32px;
 }
 
-/* Floating High-Contrast Showcase Card (Centered Wooting Style) */
+/* Sculpted Asymmetric Studio Showcase Frame */
 .wooting-hero__card {
   position: relative;
-  background: #090c15;
-  background: radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.1) 0%, transparent 60%), #090c15;
-  border: 1px solid rgba(56, 189, 248, 0.15);
-  border-radius: var(--radius-xl);
-  padding: 38px 36px 44px;
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 0%, rgba(56, 189, 248, 0.11) 0%, transparent 70%),
+    linear-gradient(165deg, #0c111e 0%, #080b13 100%);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  /* Signature diagonal sculpted silhouette instead of a generic boxy rectangle */
+  border-radius: 36px 12px 36px 12px;
+  padding: 18px 20px 22px;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
   transition: border-color var(--transition-base);
 }
 
+/* Luminous top studio filament */
+.wooting-hero__card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.8), rgba(244, 114, 182, 0.65), transparent);
+  pointer-events: none;
+  z-index: 3;
+}
+
 .wooting-hero__card:hover {
-  border-color: rgba(56, 189, 248, 0.35);
+  border-color: rgba(56, 189, 248, 0.36);
 }
 
 [data-theme="light"] .wooting-hero__card {
-  background: #ffffff;
-  background: radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.08) 0%, transparent 60%), #ffffff;
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.06);
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 0%, rgba(56, 189, 248, 0.1) 0%, transparent 70%),
+    linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff;
 }
 
-/* Large Ambient Watermark in Carousel Background */
-.wooting-hero__watermark {
+/* Signature GFX Artboard Corner Accents (concentric with 12px corners) */
+.wooting-hero__corner {
   position: absolute;
-  top: 38%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: 'Outfit', var(--font-display), sans-serif !important;
-  font-size: clamp(4.5rem, 11vw, 8.5rem);
-  font-weight: 900 !important;
-  letter-spacing: -2.5px;
-  line-height: 1;
+  width: 18px;
+  height: 18px;
   pointer-events: none;
-  user-select: none;
-  z-index: 0;
-  opacity: 0.12;
-  white-space: nowrap;
-  color: var(--text-primary);
-  text-shadow: 0 0 40px rgba(56, 189, 248, 0.25);
-  transition: opacity var(--transition-base), transform var(--transition-base);
+  z-index: 4;
+  opacity: 0.8;
 }
 
-.wooting-hero__watermark .text-gradient {
-  font-family: 'Outfit', var(--font-display), sans-serif !important;
-  font-weight: 900 !important;
-  background: var(--accent-gradient) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  color: transparent !important;
+.wooting-hero__corner--tr {
+  top: 5px;
+  right: 5px;
+  border-top: 2px solid var(--accent-primary);
+  border-right: 2px solid var(--accent-primary);
+  border-top-right-radius: 7px;
 }
 
-.wooting-hero__card:hover .wooting-hero__watermark {
-  opacity: 0.22;
-  transform: translate(-50%, -52%) scale(1.02);
+.wooting-hero__corner--bl {
+  bottom: 5px;
+  left: 5px;
+  border-bottom: 2px solid var(--accent-warm);
+  border-left: 2px solid var(--accent-warm);
+  border-bottom-left-radius: 7px;
 }
 
-[data-theme="light"] .wooting-hero__watermark {
-  opacity: 0.08;
-  color: #0b0d14;
-}
-
-[data-theme="light"] .wooting-hero__card:hover .wooting-hero__watermark {
-  opacity: 0.15;
-}
-
-/* Card Top Bar (Large Designer Mark + Status Badge) */
+/* Card Top Studio Bar */
 .wooting-hero__top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
   width: 100%;
-  max-width: 900px;
-  margin-bottom: 20px;
-  padding: 0 6px;
+  margin-bottom: 14px;
+  padding: 2px 6px 0;
   position: relative;
   z-index: 2;
 }
 
+.wooting-hero__brand-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
 .wooting-hero__brand-large {
   font-family: 'Outfit', var(--font-display), sans-serif !important;
-  font-size: clamp(1.85rem, 3.4vw, 2.65rem);
+  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
   font-weight: 900 !important;
-  letter-spacing: -1px;
+  letter-spacing: -0.8px;
   color: var(--text-primary);
   line-height: 1;
   display: inline-flex;
@@ -807,17 +814,48 @@ body.lang-es .lang-en { display: none !important; }
   display: inline-block;
 }
 
-.wooting-hero__top-bar .wooting-hero__badge {
-  margin-bottom: 0;
+.wooting-hero__studio-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(148, 163, 184, 0.25);
+  flex-shrink: 0;
 }
 
-@media (max-width: 640px) {
-  .wooting-hero__top-bar {
-    flex-direction: column;
-    gap: 12px;
-    align-items: center;
-    margin-bottom: 16px;
-  }
+.wooting-hero__slide-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+[data-theme="light"] .wooting-hero__slide-tag {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.08);
+  color: #475569;
+}
+
+.wooting-hero__slide-counter {
+  color: var(--accent-primary);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+[data-theme="light"] .wooting-hero__slide-counter {
+  color: #0284c7;
+}
+
+.wooting-hero__top-bar .wooting-hero__badge {
+  margin-bottom: 0;
 }
 
 /* Top Status Badge */
@@ -825,15 +863,15 @@ body.lang-es .lang-en { display: none !important; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 16px;
+  padding: 6px 14px;
   background: rgba(56, 189, 248, 0.08);
   border: 1px solid rgba(56, 189, 248, 0.25);
   border-radius: var(--radius-full);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: #38bdf8;
-  letter-spacing: 0.5px;
-  margin-bottom: 24px;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
 }
 
 [data-theme="light"] .wooting-hero__badge {
@@ -852,69 +890,168 @@ body.lang-es .lang-en { display: none !important; }
   animation: pulse-dot 2.2s ease-in-out infinite;
 }
 
-/* Center Showcase Stage (Wide, High-Impact, Prominent) */
+/* Edge-to-Edge Recessed Artboard Viewport */
 .wooting-hero__stage {
   width: 100%;
-  max-width: 900px;
-  height: clamp(280px, 42vh, 440px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 24px;
+  aspect-ratio: 16 / 9;
+  max-height: 510px;
+  padding: 7px;
+  border-radius: 24px 8px 24px 8px;
+  background: rgba(4, 7, 13, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 12px 32px rgba(0, 0, 0, 0.42);
   position: relative;
   z-index: 1;
 }
 
+[data-theme="light"] .wooting-hero__stage {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
 .wooting-hero__img-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px 5px 18px 5px;
+  overflow: hidden;
+  background: #060911;
+  contain: layout paint;
+}
+
+/* Pre-mounted GPU Slide Layers (Zero Reflow / Zero Mid-Transition Decode) */
+.wooting-hero__slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: auto;
-  max-width: 100%;
-  height: 100%;
-  border: none !important;
-  box-shadow: none !important;
-  background: transparent;
-  overflow: visible;
+  background: var(--slide-ambient, #060911);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0) scale(1.015);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.36s;
 }
 
-.wooting-hero__img-container.haimiya-active,
-.wooting-hero__img-container:not(.haimiya-active) {
-  border: none !important;
-  box-shadow: none !important;
+.wooting-hero__slide.from-right {
+  transition: none !important;
+  opacity: 0;
+  visibility: visible;
+  transform: translate3d(28px, 0, 0) scale(1.015);
+}
+
+.wooting-hero__slide.from-left {
+  transition: none !important;
+  opacity: 0;
+  visibility: visible;
+  transform: translate3d(-28px, 0, 0) scale(1.015);
+}
+
+.wooting-hero__slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.wooting-hero__slide.is-leaving-left {
+  opacity: 0;
+  visibility: visible;
+  z-index: 1;
+  transform: translate3d(-28px, 0, 0) scale(0.985);
+}
+
+.wooting-hero__slide.is-leaving-right {
+  opacity: 0;
+  visibility: visible;
+  z-index: 1;
+  transform: translate3d(28px, 0, 0) scale(0.985);
 }
 
 .wooting-hero__main-img {
-  max-width: 100%;
-  max-height: 100%;
-  height: auto;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
-  border-radius: 14px;
-  border: none !important;
-  box-shadow: none !important;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-/* Centered Typography Content */
-.wooting-hero__content {
+/* Ultrawide Header Presentation Mat (eliminates harsh letterbox bars) */
+.wooting-hero__slide--header {
+  padding: clamp(10px, 2.2%, 22px);
+}
+
+.wooting-hero__slide--header .wooting-hero__main-img {
   width: 100%;
-  max-width: 920px;
-  margin: 0 auto;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px 4px 12px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+/* Split Editorial Studio Footer */
+.wooting-hero__footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  padding: 18px 6px 2px;
+  position: relative;
+  z-index: 2;
+}
+
+.wooting-hero__content {
+  min-width: 0;
+  min-height: 84px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  justify-content: center;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.wooting-hero__content.is-swapping {
+  animation: heroCopySwap 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes heroCopySwap {
+  0% {
+    opacity: 0.38;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .wooting-hero__title {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.2vw, 2.85rem);
+  font-size: clamp(1.45rem, 2.5vw, 2.15rem);
   font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: -0.8px;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
   color: #ffffff;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
   text-wrap: balance;
 }
 
@@ -924,39 +1061,47 @@ body.lang-es .lang-en { display: none !important; }
 
 .wooting-hero__subtitle {
   font-family: var(--font-body);
-  font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+  font-size: clamp(0.88rem, 1.3vw, 0.98rem);
   color: var(--text-secondary);
-  line-height: 1.6;
-  max-width: 620px;
-  margin: 0 auto 28px;
+  line-height: 1.5;
+  max-width: 580px;
+  margin: 0;
 }
 
-/* Action Buttons — Ice Blue & White Pill */
+/* Right Studio Dock: Actions + Tactile Tab Switcher */
+.wooting-hero__dock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
 .wooting-hero__actions {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
+  justify-content: flex-end;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .btn--wooting {
-  padding: 13px 32px;
-  font-size: 0.92rem;
+  padding: 11px 24px;
+  font-size: 0.88rem;
   font-weight: 700;
-  border-radius: var(--radius-full);
-  letter-spacing: 0.3px;
+  border-radius: 14px 6px 14px 6px;
+  letter-spacing: 0.25px;
 }
 
 .btn--primary.btn--wooting {
   background: var(--accent-gradient);
   color: #ffffff;
-  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.35);
+  box-shadow: 0 4px 18px rgba(56, 189, 248, 0.32);
 }
 
 .btn--primary.btn--wooting:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 28px rgba(56, 189, 248, 0.55);
+  box-shadow: 0 6px 26px rgba(56, 189, 248, 0.5);
 }
 
 .btn--outline.btn--wooting {
@@ -976,86 +1121,98 @@ body.lang-es .lang-en { display: none !important; }
   transform: translateY(-2px);
 }
 
-/* Wooting Bottom-Right Carousel Controls (Larger & Tactile) */
+/* Tactile Tab Controls (No backdrop-filter blur lag) */
 .wooting-hero__controls {
-  position: absolute;
-  bottom: 28px;
-  right: 36px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  z-index: 10;
+  gap: 8px;
 }
 
 .wooting-hero__dots {
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(16, 22, 38, 0.82);
-  backdrop-filter: blur(12px);
-  padding: 8px 18px;
-  border-radius: var(--radius-full);
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  gap: 7px;
+  background: #0f1626;
+  padding: 8px 14px;
+  border-radius: 12px 5px 12px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 [data-theme="light"] .wooting-hero__dots {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(56, 189, 248, 0.25);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.1);
 }
 
 .wooting-hero__dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.28);
   border: none;
   cursor: pointer;
   padding: 0;
-  transition: all var(--transition-fast);
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.wooting-hero__dot:hover {
+  background: rgba(255, 255, 255, 0.6);
 }
 
 [data-theme="light"] .wooting-hero__dot {
-  background: rgba(15, 23, 42, 0.25);
+  background: rgba(15, 23, 42, 0.24);
 }
 
 .wooting-hero__dot.active {
-  width: 28px;
-  border-radius: var(--radius-full);
+  width: 26px;
   background: var(--accent-primary);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
 }
 
 .wooting-hero__arrow {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(16, 22, 38, 0.82);
-  backdrop-filter: blur(12px);
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px 4px 10px 4px;
+  background: #0f1626;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-  transition: all var(--transition-fast);
+  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
 [data-theme="light"] .wooting-hero__arrow {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(56, 189, 248, 0.25);
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.1);
   color: #0f172a;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
 .wooting-hero__arrow:hover {
-  background: rgba(56, 189, 248, 0.22);
+  background: rgba(56, 189, 248, 0.16);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
-  transform: scale(1.08);
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+  .wooting-hero__footer {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    text-align: center;
+  }
+  .wooting-hero__content {
+    align-items: center;
+    text-align: center;
+    min-height: 0;
+  }
+  .wooting-hero__dock {
+    align-items: center;
+    width: 100%;
+  }
+  .wooting-hero__actions {
+    justify-content: center;
+  }
 }
 
 /* Metrics Row (Relocated Outside the Card — Clean & Discreet) */
@@ -1117,7 +1274,7 @@ body.lang-es .lang-en { display: none !important; }
   font-weight: inherit;
   letter-spacing: -0.5px;
   position: relative;
-  transition: all 0.25s ease;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
   cursor: pointer;
 }
 
@@ -1168,7 +1325,7 @@ body.lang-es .lang-en { display: none !important; }
   }
 
   .wooting-hero {
-    gap: 24px;
+    gap: 22px;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
@@ -1176,26 +1333,44 @@ body.lang-es .lang-en { display: none !important; }
   }
 
   .wooting-hero__card {
-    padding: 28px 16px 28px;
-    border-radius: 20px;
+    padding: 14px 12px 18px;
+    border-radius: 26px 10px 26px 10px;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
     overflow: hidden !important;
   }
-  .wooting-hero__watermark {
-    font-size: clamp(2.8rem, 12vw, 4.6rem);
-    letter-spacing: -1px;
-    max-width: 100%;
-    overflow: hidden;
-  }
   .wooting-hero__top-bar {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 0 2px;
+  }
+  .wooting-hero__studio-divider {
+    display: none;
+  }
+  .wooting-hero__slide-tag {
+    font-size: 0.64rem;
+    padding: 3px 8px;
+  }
+  .wooting-hero__badge {
+    font-size: 0.68rem;
+    padding: 4px 10px;
+  }
+  .wooting-hero__stage {
+    padding: 5px;
+    border-radius: 18px 6px 18px 6px;
+  }
+  .wooting-hero__img-container {
+    border-radius: 14px 4px 14px 4px;
+  }
+  .wooting-hero__footer {
+    padding: 14px 2px 0;
+    gap: 14px;
   }
   .wooting-hero__title {
-    font-size: clamp(1.35rem, 5.2vw, 1.8rem);
+    font-size: clamp(1.3rem, 5vw, 1.7rem);
     word-break: break-word;
     overflow-wrap: break-word;
     max-width: 100%;
@@ -1204,14 +1379,8 @@ body.lang-es .lang-en { display: none !important; }
     white-space: normal !important;
   }
   .wooting-hero__subtitle {
-    font-size: 0.88rem;
-    padding: 0 6px;
-    margin-bottom: 20px;
-  }
-  .wooting-hero__stage {
-    height: 260px;
-    margin-bottom: 20px;
-    max-width: 100%;
+    font-size: 0.86rem;
+    padding: 0 4px;
   }
   .wooting-hero__actions {
     gap: 10px;
@@ -1219,30 +1388,16 @@ body.lang-es .lang-en { display: none !important; }
     justify-content: center;
   }
   .btn--wooting {
-    padding: 11px 22px;
-    font-size: 0.86rem;
-  }
-  .wooting-hero__controls {
-    position: relative;
-    bottom: auto;
-    right: auto;
-    left: auto;
-    transform: none;
-    margin-top: 22px;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    z-index: 5;
+    padding: 10px 20px;
+    font-size: 0.84rem;
   }
   .wooting-hero__dots {
-    padding: 7px 14px;
-    gap: 7px;
+    padding: 7px 12px;
+    gap: 6px;
   }
   .wooting-hero__arrow {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
   }
 }
 
@@ -2234,11 +2389,12 @@ body.lang-es .lang-en { display: none !important; }
     box-sizing: border-box;
   }
   .wooting-hero__card {
-    padding: 24px 12px 24px;
-    border-radius: 16px;
+    padding: 12px 10px 16px;
+    border-radius: 22px 8px 22px 8px;
   }
   .wooting-hero__stage {
-    height: 230px;
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
   .subhero-metrics {
     padding: 10px 12px;

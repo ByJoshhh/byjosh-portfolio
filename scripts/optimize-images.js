@@ -24,6 +24,19 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const IMAGES_DIR = join(__dirname, '..', 'public', 'images');
 const THUMBS_DIR = join(IMAGES_DIR, 'thumbs');
+const HERO_OUT_DIR = join(IMAGES_DIR, 'hero');
+
+// Hero showcase slides — resized to 1440px max width (~2x stage width) for instant 60fps transitions
+const HERO_SOURCES = [
+  'GD thumbnails/Sunix-Thumbnail-TOP2.webp',
+  'GD thumbnails/Sunix-Grief-THUMBNAIL.webp',
+  'GD thumbnails/The-Golden-Viipr.webp',
+  'Headers/Necrum-HEADER.webp',
+  'E-SPORTS/Still-Home-G2-clean.webp',
+  'Headers/violet-evergarden-header.webp',
+];
+const HERO_MAX_WIDTH = 1440;
+const HERO_QUALITY = 84;
 
 // Folders whose images appear in the Projects gallery grid
 const GALLERY_FOLDERS = [
@@ -41,7 +54,8 @@ const THUMB_QUALITY = 80;
 
 // GIF -> animated WebP, with a max width ≈ 2x the largest on-screen size
 const GIFS = {
-  'haimiya.gif': 704, // hero (380px wide on desktop) – keep native resolution
+  'haimiya-walk.gif': 800, // hero slide 0 – replaces 5MB raw GIF
+  'haimiya.gif': 704, // hero fallback (380px wide on desktop) – keep native resolution
   'senpai-mio.gif': 360, // about (≤320px)
   'superbad-whats-up.gif': 440, // about (≤220px)
   'haimiya-anime.gif': 498, // about (≤280px)
@@ -131,11 +145,41 @@ async function collectFiles(dir, files = []) {
   return files;
 }
 
+async function makeHeroSlide(relPath) {
+  const src = join(IMAGES_DIR, relPath);
+  const dest = join(HERO_OUT_DIR, relPath.split('/').pop()).replace(/\.(png|jpe?g|webp)$/i, '.webp');
+  try {
+    await stat(src);
+  } catch {
+    return;
+  }
+  if (await isFresh(src, dest)) {
+    skipped++;
+    return;
+  }
+  await mkdir(HERO_OUT_DIR, { recursive: true });
+
+  const img = sharp(src, { limitInputPixels: false });
+  const meta = await img.metadata();
+  const pipeline = meta.width > HERO_MAX_WIDTH ? img.resize({ width: HERO_MAX_WIDTH }) : img;
+  await pipeline.webp({ quality: HERO_QUALITY, effort: 4 }).toFile(dest);
+
+  const [s, d] = await Promise.all([stat(src), stat(dest)]);
+  before += s.size;
+  after += d.size;
+  made++;
+  console.log(`HERO  ${relPath}  ${kb(s.size)} -> ${kb(d.size)}`);
+}
+
 const t0 = Date.now();
 console.log('ByJosh image optimizer — starting...\n');
 
 for (const [name, w] of Object.entries(GIFS)) {
   await convertGif(name, w).catch((err) => console.error(`ERR ${name}: ${err.message}`));
+}
+
+for (const relPath of HERO_SOURCES) {
+  await makeHeroSlide(relPath).catch((err) => console.error(`ERR hero ${relPath}: ${err.message}`));
 }
 
 const allThumbFiles = [];

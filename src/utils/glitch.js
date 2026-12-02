@@ -1,47 +1,74 @@
 /**
  * Cyber character decode / glitch effect utility
- * Decodes text with random futuristic symbols and provides hover interaction.
+ * Uses cancelable requestAnimationFrame + textContent (zero forced reflow)
+ * so rapid slide switching stays locked at 60fps.
  */
-const CHARS = '!<>-_\\\\/[]{}—=+*^?#_$%&@~';
+const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789/#*+';
 
 export function runGlitchOnElement(target) {
-  if (!target || target._glitching) return;
-  target._glitching = true;
+  if (!target) return;
 
-  const originalHtml = target.dataset.originalHtml || target.innerHTML;
-  const originalText = target.dataset.text || target.textContent.trim();
+  // Cancel any in-flight decode on this element so rapid clicks never stack
+  if (target._glitchRaf) {
+    cancelAnimationFrame(target._glitchRaf);
+    target._glitchRaf = 0;
+  }
+
+  const originalHtml = target.dataset.originalHtml ?? target.innerHTML;
+  const originalText = target.dataset.text ?? target.textContent.trim();
   target.dataset.originalHtml = originalHtml;
   target.dataset.text = originalText;
 
-  let iteration = 0;
-  const interval = setInterval(() => {
-    target.innerText = originalText
-      .split('')
-      .map((letter, index) => {
-        if (letter === ' ') return ' ';
-        if (index < iteration) return originalText[index];
-        return CHARS[Math.floor(Math.random() * CHARS.length)];
-      })
-      .join('');
+  const len = originalText.length;
+  if (!len) return;
 
-    if (iteration >= originalText.length) {
-      clearInterval(interval);
-      target.innerHTML = originalHtml;
-      target._glitching = false;
+  let iteration = 0;
+  let lastTick = 0;
+  const stepMs = 28;
+  const stepAdvance = Math.max(0.65, len / 10);
+
+  const tick = (now) => {
+    if (!lastTick || now - lastTick >= stepMs) {
+      lastTick = now;
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        const ch = originalText[i];
+        if (ch === ' ') {
+          out += ' ';
+        } else if (i < iteration) {
+          out += ch;
+        } else {
+          out += CHARS[(Math.random() * CHARS.length) | 0];
+        }
+      }
+      target.textContent = out;
+
+      if (iteration >= len) {
+        target.innerHTML = originalHtml;
+        target._glitchRaf = 0;
+        return;
+      }
+      iteration += stepAdvance;
     }
-    iteration += 1 / 2.5;
-  }, 28);
+    target._glitchRaf = requestAnimationFrame(tick);
+  };
+
+  target._glitchRaf = requestAnimationFrame(tick);
 }
 
-export function setupGlitchDecode(container = document) {
+export function setupGlitchDecode(container = document, { autoRun = true } = {}) {
+  if (!container) return;
   const targets = container.querySelectorAll('.decode-text');
   targets.forEach((target) => {
-    runGlitchOnElement(target);
     if (!target._hasGlitchHover) {
       target._hasGlitchHover = true;
       target.addEventListener('mouseenter', () => {
         runGlitchOnElement(target);
       });
+    }
+    // Only auto-run on visible elements (skips hidden .lang-en / .lang-es spans)
+    if (autoRun && target.getClientRects().length > 0) {
+      runGlitchOnElement(target);
     }
   });
 }
