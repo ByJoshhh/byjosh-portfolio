@@ -98,8 +98,14 @@ async function convertGif(name, maxWidth) {
   const meta = await sharp(src, { animated: true }).metadata();
   let pipeline = sharp(src, { animated: true, limitInputPixels: false });
   if (meta.width > maxWidth) pipeline = pipeline.resize({ width: maxWidth });
+  const isHeroIntro = name === 'haimiya-walk.gif';
   await pipeline
-    .webp({ quality: 78, effort: 3, loop: 0 })
+    .webp({
+      quality: isHeroIntro ? 93 : 78,
+      smartSubsample: isHeroIntro,
+      effort: 4,
+      loop: 0,
+    })
     .toFile(dest);
 
   const [s, d] = await Promise.all([stat(src), stat(dest)]);
