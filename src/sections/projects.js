@@ -5,6 +5,8 @@ import { scrollObserver } from '../utils/animations.js';
 import { getDynamicProjects, getCategories } from '../utils/cmsDB.js';
 
 const STATIC_DATA = [
+    { title: 'Final Destination', cat: 'featured,geometry-dash,thumbnails', img: '/images/GD%20thumbnails/Final-Destination.webp', bg: 'linear-gradient(135deg, #4a1248, #0b0d14)', isNew: true },
+    { title: 'Sonic Wave & SWI - Sunix', cat: 'featured,geometry-dash,thumbnails', img: '/images/GD%20thumbnails/Sunix-SW-SWI-Aniversario.webp', bg: 'linear-gradient(135deg, #0b3d6b, #0b0d14)', isNew: true },
     { title: 'Cejitas • Alice Madness Returns', cat: 'featured,banners', img: '/images/Banners/Cejitas-Alice-Madness-Returns.webp', bg: 'linear-gradient(135deg, #0d1b2a, #1b263b)', isNew: true },
     { title: 'Sunix Grief', cat: 'featured,geometry-dash,thumbnails', img: '/images/GD%20thumbnails/Sunix-Grief-THUMBNAIL.webp', bg: 'linear-gradient(135deg, #6b0a0a, #0a0a0a)', isNew: true },
     { title: 'Sunix TOP 1 2016', cat: 'featured,geometry-dash,thumbnails', img: '/images/GD%20thumbnails/Sunix-Thumbnail-TOP2.webp', bg: 'linear-gradient(135deg, #6b0a0a, #0a0a0a)', isNew: true },
