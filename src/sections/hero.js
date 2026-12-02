@@ -1,4 +1,5 @@
 import { getApprovedReviews } from '../utils/reviewsDB.js';
+import { setupGlitchDecode, runGlitchOnElement } from '../utils/glitch.js';
 
 const HERO_SLIDES = [
   {
@@ -6,10 +7,10 @@ const HERO_SLIDES = [
     fallback: '/images/haimiya-walk.gif',
     alt: 'Haimiya Mio Anime Character',
     fit: 'cover',
-    ambient: '#f7eccf',
+    ambient: '#fcefd0',
     duration: 6200, // 2 complete animation cycles (3.1s x 2)
-    titleEn: 'Take total control of your <span class="text-gradient">design.</span>',
-    titleEs: 'Toma el control total de tu <span class="text-gradient">diseño.</span>',
+    titleEn: 'Take total control of your <span class="hero-accent-text decode-text" data-text="design.">design.</span>',
+    titleEs: 'Toma el control total de tu <span class="hero-accent-text decode-text" data-text="diseño.">diseño.</span>',
     subEn: 'Graphic Designer &amp; Visual Artist',
     subEs: 'Diseñador Gráfico &amp; Artista Visual'
   },
@@ -18,10 +19,10 @@ const HERO_SLIDES = [
     fallback: '/images/GD%20thumbnails/Sunix-Thumbnail-TOP2.webp',
     alt: 'Sunix TOP 1 2016 Geometry Dash Artwork',
     fit: 'cover',
-    ambient: '#0c1018',
+    ambient: '#140d14',
     duration: 5000,
-    titleEn: 'Sunix &bull; TOP 1 2016',
-    titleEs: 'Sunix &bull; TOP 1 2016',
+    titleEn: 'Sunix &bull; <span class="hero-accent-text decode-text" data-text="TOP 1 2016">TOP 1 2016</span>',
+    titleEs: 'Sunix &bull; <span class="hero-accent-text decode-text" data-text="TOP 1 2016">TOP 1 2016</span>',
     subEn: 'Geometry Dash Thumbnail',
     subEs: 'Miniatura de Geometry Dash'
   },
@@ -30,10 +31,10 @@ const HERO_SLIDES = [
     fallback: '/images/GD%20thumbnails/Sunix-Grief-THUMBNAIL.webp',
     alt: 'Sunix Grief Geometry Dash Thumbnail',
     fit: 'cover',
-    ambient: '#12090b',
+    ambient: '#160b10',
     duration: 5000,
-    titleEn: 'Sunix &bull; Grief',
-    titleEs: 'Sunix &bull; Grief',
+    titleEn: 'Sunix &bull; <span class="hero-accent-text decode-text" data-text="Grief">Grief</span>',
+    titleEs: 'Sunix &bull; <span class="hero-accent-text decode-text" data-text="Grief">Grief</span>',
     subEn: 'Extreme Demon Thumbnail',
     subEs: 'Miniatura Extreme Demon'
   },
@@ -42,10 +43,10 @@ const HERO_SLIDES = [
     fallback: '/images/GD%20thumbnails/The-Golden-Viipr.webp',
     alt: 'The Golden Viipr Geometry Dash Thumbnail',
     fit: 'cover',
-    ambient: '#0a140e',
+    ambient: '#0d1511',
     duration: 5000,
-    titleEn: 'Viipr &bull; The Golden',
-    titleEs: 'Viipr &bull; The Golden',
+    titleEn: 'Viipr &bull; <span class="hero-accent-text decode-text" data-text="The Golden">The Golden</span>',
+    titleEs: 'Viipr &bull; <span class="hero-accent-text decode-text" data-text="The Golden">The Golden</span>',
     subEn: 'Geometry Dash Thumbnail',
     subEs: 'Miniatura de Geometry Dash'
   },
@@ -56,8 +57,8 @@ const HERO_SLIDES = [
     fit: 'header',
     ambient: '#1f1f22',
     duration: 5000,
-    titleEn: 'Necrum &bull; Hell\'s Paradise',
-    titleEs: 'Necrum &bull; Hell\'s Paradise',
+    titleEn: 'Necrum &bull; <span class="hero-accent-text decode-text" data-text="Hell\'s Paradise">Hell\'s Paradise</span>',
+    titleEs: 'Necrum &bull; <span class="hero-accent-text decode-text" data-text="Hell\'s Paradise">Hell\'s Paradise</span>',
     subEn: 'Social Header Design',
     subEs: 'Diseño de Header'
   },
@@ -66,10 +67,10 @@ const HERO_SLIDES = [
     fallback: '/images/E-SPORTS/Still-Home-G2-clean.webp?v=2',
     alt: 'G2 Esports Still Home Artwork',
     fit: 'cover',
-    ambient: '#111318',
+    ambient: '#141318',
     duration: 5000,
-    titleEn: 'G2 Esports &bull; Still Home',
-    titleEs: 'G2 Esports &bull; Still Home',
+    titleEn: 'G2 Esports &bull; <span class="hero-accent-text decode-text" data-text="Still Home">Still Home</span>',
+    titleEs: 'G2 Esports &bull; <span class="hero-accent-text decode-text" data-text="Still Home">Still Home</span>',
     subEn: 'Competitive Esports Graphic',
     subEs: 'Gráfica Competitiva de Esports'
   },
@@ -78,10 +79,10 @@ const HERO_SLIDES = [
     fallback: '/images/Headers/violet-evergarden-header.webp',
     alt: 'Violet Evergarden Anime Header',
     fit: 'header',
-    ambient: '#e8e2d8',
+    ambient: '#f0e7d8',
     duration: 5000,
-    titleEn: 'Violet Evergarden',
-    titleEs: 'Violet Evergarden',
+    titleEn: '<span class="hero-accent-text decode-text" data-text="Violet Evergarden">Violet Evergarden</span>',
+    titleEs: '<span class="hero-accent-text decode-text" data-text="Violet Evergarden">Violet Evergarden</span>',
     subEn: 'Anime Header Design',
     subEs: 'Diseño de Header Anime'
   }
@@ -93,13 +94,20 @@ export function initHero() {
 
   hero.innerHTML = `
     <div class="wooting-hero">
-      <!-- Minimal Clean Showcase Surface -->
+      <!-- Haimiya-Immersive Clean Showcase Card -->
       <div class="wooting-hero__card" id="wooting-hero-card">
+        <!-- Subtle Manga Sparkle Accents echoing Haimiya's aesthetic -->
+        <svg class="wooting-hero__sparkle wooting-hero__sparkle--tr" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M12 2c.5 5.2 4.8 9.5 10 10-5.2.5-9.5 4.8-10 10-.5-5.2-4.8-9.5-10-10 5.2-.5 9.5-4.8 10-10Z"/>
+        </svg>
+        <svg class="wooting-hero__sparkle wooting-hero__sparkle--bl" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path fill="currentColor" d="M12 2c.5 5.2 4.8 9.5 10 10-5.2.5-9.5 4.8-10 10-.5-5.2-4.8-9.5-10-10 5.2-.5 9.5-4.8 10-10Z"/>
+        </svg>
 
         <!-- Clean Top Bar: Brand + Status Pill -->
         <div class="wooting-hero__top-bar fade-up">
           <div class="wooting-hero__brand-large" id="hero-brand-logo">
-            By<span class="text-gradient">Josh.</span>
+            By<span class="hero-accent-text decode-text" data-text="Josh.">Josh.</span>
           </div>
 
           <div class="wooting-hero__badge">
@@ -134,7 +142,7 @@ export function initHero() {
           </div>
         </div>
 
-        <!-- Clean Footer: Minimal Title/Subtitle on Left, Google-Style Pill Controls on Right -->
+        <!-- Clean Footer: Glitch-Enabled Title on Left, Google Material You Rose Pills on Right -->
         <div class="wooting-hero__footer fade-up">
           <div class="wooting-hero__content" id="hero-copy">
             <h1 class="wooting-hero__title" id="hero-title">
@@ -250,17 +258,27 @@ export function initHero() {
   `;
 
   setupHeroCarousel(hero);
+  setupGlitchDecode(hero);
   syncFrequentClientsFromReviews();
+
+  const heroBrand = hero.querySelector('#hero-brand-logo');
+  const heroSpan = hero.querySelector('#hero-brand-logo .decode-text');
+  if (heroBrand && heroSpan) {
+    heroBrand.addEventListener('mouseenter', () => {
+      runGlitchOnElement(heroSpan);
+    });
+  }
 }
 
 /**
- * Clean 60fps GPU-composited Hero Carousel
+ * Clean 60fps GPU-composited Hero Carousel with Glitch Decode
  */
 function setupHeroCarousel(hero) {
   const cardEl = hero.querySelector('#wooting-hero-card');
   const stageEl = hero.querySelector('#hero-stage');
   const slideEls = Array.from(hero.querySelectorAll('.wooting-hero__slide'));
   const copyEl = hero.querySelector('#hero-copy');
+  const titleEl = hero.querySelector('#hero-title');
   const titleEnEl = hero.querySelector('#hero-title-en');
   const titleEsEl = hero.querySelector('#hero-title-es');
   const subEnEl = hero.querySelector('#hero-sub-en');
@@ -353,6 +371,11 @@ function setupHeroCarousel(hero) {
     if (titleEsEl) titleEsEl.innerHTML = slide.titleEs;
     if (subEnEl) subEnEl.innerHTML = slide.subEn;
     if (subEsEl) subEsEl.innerHTML = slide.subEs;
+
+    // Trigger crisp requestAnimationFrame glitch decode on visible title span
+    if (titleEl) {
+      setupGlitchDecode(titleEl);
+    }
 
     dots.forEach((dot, i) => {
       const active = i === currentIndex;

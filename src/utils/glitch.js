@@ -3,7 +3,7 @@
  * Uses cancelable requestAnimationFrame + textContent (zero forced reflow)
  * so rapid slide switching stays locked at 60fps.
  */
-const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789/#*+';
+const CHARS = '!<>-_\\/[]{}—=+*^?#_$%&@~';
 
 export function runGlitchOnElement(target) {
   if (!target) return;

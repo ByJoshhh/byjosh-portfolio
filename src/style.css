@@ -666,8 +666,8 @@ body.lang-es .lang-en { display: none !important; }
 .navbar__toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
 
 /* ==========================================
-   HERO — Clean Minimal Showcase (Google Material Inspired)
-   Borderless Viewport + Crisp 60fps GPU Transitions
+   HERO — Haimiya-Immersive Clean Showcase (Material You Inspired)
+   Warm Rose-Pink & Cream GIF Palette + Crisp 60fps GPU Transitions
    ========================================== */
 .hero {
   position: relative;
@@ -688,26 +688,99 @@ body.lang-es .lang-en { display: none !important; }
   gap: 28px;
 }
 
-/* Clean Minimal Surface Card (No heavy double-frames or cyber borders) */
+/* Immersive Haimiya Surface Card — matches GIF rose (#f372aa) & cream (#fcefd0) */
 .wooting-hero__card {
   position: relative;
   width: 100%;
   max-width: 880px;
   margin: 0 auto;
-  background: #0d111b;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 42%, rgba(243, 114, 170, 0.16) 0%, rgba(252, 239, 208, 0.06) 52%, transparent 80%),
+    linear-gradient(155deg, #1a1221 0%, #120e19 52%, #19111f 100%);
+  border: 1.5px solid rgba(243, 114, 170, 0.34);
   border-radius: 28px;
   padding: 18px 20px 20px;
   overflow: hidden;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.45),
+    0 0 36px rgba(243, 114, 170, 0.1),
+    inset 0 1px 0 rgba(252, 239, 208, 0.12);
   display: flex;
   flex-direction: column;
 }
 
 [data-theme="light"] .wooting-hero__card {
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  background:
+    radial-gradient(ellipse 85% 70% at 50% 42%, rgba(252, 239, 208, 0.72) 0%, rgba(255, 228, 240, 0.45) 58%, transparent 85%),
+    linear-gradient(145deg, #fff5f9 0%, #fef9ed 50%, #fff2f7 100%);
+  border: 1.5px solid rgba(243, 114, 170, 0.44);
+  box-shadow:
+    0 16px 42px rgba(232, 93, 153, 0.15),
+    0 4px 12px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Subtle Manga Screentone Halftone Whisper in the Padding Corners (echoes Haimiya GIF panels) */
+.wooting-hero__card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(rgba(243, 114, 170, 0.24) 1.3px, transparent 1.3px);
+  background-size: 11px 11px;
+  -webkit-mask-image:
+    radial-gradient(circle at 96% 6%, #000 0%, transparent 32%),
+    radial-gradient(circle at 4% 96%, #000 0%, transparent 32%);
+  mask-image:
+    radial-gradient(circle at 96% 6%, #000 0%, transparent 32%),
+    radial-gradient(circle at 4% 96%, #000 0%, transparent 32%);
+}
+
+[data-theme="light"] .wooting-hero__card::before {
+  background-image: radial-gradient(rgba(236, 95, 155, 0.28) 1.35px, transparent 1.35px);
+}
+
+/* Delicate Manga Sparkle Motifs in Padding */
+.wooting-hero__sparkle {
+  position: absolute;
+  color: #f372aa;
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.wooting-hero__sparkle--tr {
+  top: 11px;
+  right: 12px;
+}
+
+.wooting-hero__sparkle--bl {
+  bottom: 11px;
+  left: 12px;
+  color: #f59ec4;
+}
+
+[data-theme="light"] .wooting-hero__sparkle {
+  color: #e85d99;
+  opacity: 0.72;
+}
+
+/* Haimiya Signature Accent Gradient (Rose Pink -> Periwinkle Indigo) */
+.hero-accent-text {
+  background: linear-gradient(135deg, #f372aa 0%, #9b87f5 60%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+[data-theme="light"] .hero-accent-text {
+  background: linear-gradient(135deg, #e14d8c 0%, #6366f1 65%, #2563eb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 /* Clean Top Bar: Brand + Status Chip */
@@ -728,25 +801,21 @@ body.lang-es .lang-en { display: none !important; }
   font-size: clamp(1.45rem, 2.3vw, 1.85rem);
   font-weight: 800 !important;
   letter-spacing: -0.6px;
-  color: var(--text-primary);
+  color: #fcefd0;
   line-height: 1;
   display: inline-flex;
   align-items: center;
+  cursor: pointer;
   user-select: none;
 }
 
 [data-theme="light"] .wooting-hero__brand-large {
-  color: #0f172a;
+  color: #261830;
 }
 
-.wooting-hero__brand-large .text-gradient {
+.wooting-hero__brand-large .hero-accent-text {
   font-family: 'Outfit', var(--font-display), sans-serif !important;
   font-weight: 800 !important;
-  background: var(--accent-gradient) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  color: transparent !important;
   display: inline-block;
 }
 
@@ -754,37 +823,41 @@ body.lang-es .lang-en { display: none !important; }
   margin-bottom: 0;
 }
 
-/* Minimal Tonal Status Chip */
+/* Soft Blush & Cream Tonal Status Chip */
 .wooting-hero__badge {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 13px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 5px 14px;
+  background: rgba(243, 114, 170, 0.12);
+  border: 1px solid rgba(243, 114, 170, 0.25);
   border-radius: var(--radius-full);
   font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: #fbd5e5;
   letter-spacing: 0.1px;
   white-space: nowrap;
 }
 
 [data-theme="light"] .wooting-hero__badge {
-  background: #f1f5f9;
-  border-color: transparent;
-  color: #475569;
+  background: rgba(243, 114, 170, 0.13);
+  border-color: rgba(243, 114, 170, 0.28);
+  color: #8b2d58;
 }
 
 .wooting-hero__badge-dot {
   width: 6px;
   height: 6px;
-  background: #22c55e;
+  background: #f372aa;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-/* Borderless 16:9 Showcase Viewport (keeps 800x450 intro crisp & unstretched) */
+[data-theme="light"] .wooting-hero__badge-dot {
+  background: #e14d8c;
+}
+
+/* Borderless 16:9 Showcase Viewport with Soft Rose Halo */
 .wooting-hero__stage {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -802,12 +875,14 @@ body.lang-es .lang-en { display: none !important; }
   height: 100%;
   border-radius: 20px;
   overflow: hidden;
-  background: #090c14;
+  background: #fcefd0;
+  box-shadow: 0 8px 26px rgba(243, 114, 170, 0.18);
   contain: layout paint;
 }
 
 [data-theme="light"] .wooting-hero__img-container {
-  background: #f1f5f9;
+  background: #fcefd0;
+  box-shadow: 0 8px 24px rgba(232, 93, 153, 0.2);
 }
 
 /* Pre-mounted GPU Slide Layers */
@@ -819,7 +894,7 @@ body.lang-es .lang-en { display: none !important; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--slide-ambient, #090c14);
+  background: var(--slide-ambient, #fcefd0);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -936,24 +1011,28 @@ body.lang-es .lang-en { display: none !important; }
   font-weight: 700;
   line-height: 1.22;
   letter-spacing: -0.4px;
-  color: #ffffff;
+  color: #fff9f0;
   margin-bottom: 4px;
   text-wrap: balance;
 }
 
 [data-theme="light"] .wooting-hero__title {
-  color: #0f172a;
+  color: #23162b;
 }
 
 .wooting-hero__subtitle {
   font-family: var(--font-body);
   font-size: 0.9rem;
-  color: var(--text-secondary);
+  color: #cbbec9;
   line-height: 1.45;
   margin: 0;
 }
 
-/* Google Material 3 Inspired Buttons & Controls */
+[data-theme="light"] .wooting-hero__subtitle {
+  color: #6d5163;
+}
+
+/* Google Material You Pill Buttons & Controls in Haimiya Rose-Cream Palette */
 .wooting-hero__dock {
   display: flex;
   flex-direction: column;
@@ -983,55 +1062,55 @@ body.lang-es .lang-en { display: none !important; }
 }
 
 .btn--primary.btn--wooting {
-  background: #2563eb;
+  background: #e85d99;
   color: #ffffff;
   border: none;
   box-shadow: none;
 }
 
 .btn--primary.btn--wooting:hover {
-  background: #1d4ed8;
+  background: #d84b87;
   transform: none;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+  box-shadow: 0 2px 10px rgba(232, 93, 153, 0.32);
 }
 
 [data-theme="light"] .btn--primary.btn--wooting {
-  background: #1a73e8;
+  background: #e65895;
   color: #ffffff;
 }
 
 [data-theme="light"] .btn--primary.btn--wooting:hover {
-  background: #1557b0;
-  box-shadow: 0 1px 4px rgba(26, 115, 232, 0.3);
+  background: #d34682;
+  box-shadow: 0 2px 8px rgba(230, 88, 149, 0.28);
 }
 
 .btn--outline.btn--wooting {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #e2e8f0;
+  background: rgba(243, 114, 170, 0.12);
+  border: 1px solid rgba(243, 114, 170, 0.24);
+  color: #fcefd0;
   box-shadow: none;
 }
 
 .btn--outline.btn--wooting:hover {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(243, 114, 170, 0.2);
+  border-color: rgba(243, 114, 170, 0.36);
   color: #ffffff;
   transform: none;
 }
 
 [data-theme="light"] .btn--outline.btn--wooting {
-  background: #f1f5f9;
-  border: 1px solid transparent;
-  color: #1e293b;
+  background: rgba(243, 114, 170, 0.13);
+  border: 1px solid rgba(243, 114, 170, 0.24);
+  color: #7a284d;
 }
 
 [data-theme="light"] .btn--outline.btn--wooting:hover {
-  background: #e2e8f0;
-  border-color: transparent;
-  color: #0f172a;
+  background: rgba(243, 114, 170, 0.22);
+  border-color: rgba(243, 114, 170, 0.35);
+  color: #591836;
 }
 
-/* Google Store Style Pill Pagination & Circular Icon Buttons */
+/* Google Material You Pill Pagination & Circular Icon Buttons */
 .wooting-hero__controls {
   display: inline-flex;
   align-items: center;
@@ -1044,20 +1123,20 @@ body.lang-es .lang-en { display: none !important; }
   gap: 7px;
   height: 34px;
   padding: 0 14px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(243, 114, 170, 0.11);
   border-radius: var(--radius-full);
   border: none;
 }
 
 [data-theme="light"] .wooting-hero__dots {
-  background: #f1f5f9;
+  background: rgba(243, 114, 170, 0.13);
 }
 
 .wooting-hero__dot {
   width: 7px;
   height: 7px;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(252, 239, 208, 0.32);
   border: none;
   cursor: pointer;
   padding: 0;
@@ -1065,34 +1144,34 @@ body.lang-es .lang-en { display: none !important; }
 }
 
 .wooting-hero__dot:hover {
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(252, 239, 208, 0.62);
 }
 
 [data-theme="light"] .wooting-hero__dot {
-  background: rgba(15, 23, 42, 0.22);
+  background: rgba(139, 45, 88, 0.24);
 }
 
 [data-theme="light"] .wooting-hero__dot:hover {
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(139, 45, 88, 0.45);
 }
 
 .wooting-hero__dot.active {
   width: 22px;
-  background: #60a5fa;
+  background: #f372aa;
   box-shadow: none;
 }
 
 [data-theme="light"] .wooting-hero__dot.active {
-  background: #1a73e8;
+  background: #e65895;
 }
 
 .wooting-hero__arrow {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(243, 114, 170, 0.11);
   border: none;
-  color: var(--text-secondary);
+  color: #f8cfe1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1101,19 +1180,19 @@ body.lang-es .lang-en { display: none !important; }
 }
 
 .wooting-hero__arrow:hover {
-  background: rgba(255, 255, 255, 0.13);
+  background: rgba(243, 114, 170, 0.22);
   color: #ffffff;
   transform: none;
 }
 
 [data-theme="light"] .wooting-hero__arrow {
-  background: #f1f5f9;
-  color: #475569;
+  background: rgba(243, 114, 170, 0.13);
+  color: #8b2d58;
 }
 
 [data-theme="light"] .wooting-hero__arrow:hover {
-  background: #e2e8f0;
-  color: #0f172a;
+  background: rgba(243, 114, 170, 0.24);
+  color: #591836;
 }
 
 @media (max-width: 860px) {
@@ -1207,6 +1286,11 @@ body.lang-es .lang-en { display: none !important; }
 [data-theme="light"] .decode-text:hover {
   text-shadow: -1.5px 0 #ec4899, 1.5px 0 #0284c7;
   color: #0f172a;
+}
+
+.hero-accent-text.decode-text:hover,
+[data-theme="light"] .hero-accent-text.decode-text:hover {
+  text-shadow: none;
 }
 
 @media (max-width: 768px) {
