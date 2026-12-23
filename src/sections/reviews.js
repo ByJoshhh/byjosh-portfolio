@@ -4,29 +4,31 @@
  * 100% Native ByJosh UI Theme — No Emojis, Clean SVG Line Icons
  */
 import { getApprovedReviews } from '../utils/reviewsDB.js';
+import { observeElements } from '../utils/animations.js';
 
 export async function initReviews() {
   const section = document.getElementById('reviews');
   if (!section) return;
 
   section.innerHTML = `
-    <div class="container" style="max-width: var(--container-width); margin: 0 auto; padding: 0 var(--container-padding);">
-      <div class="section__header fade-up" style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 36px;">
-        <span class="section__tag"><span class="lang-en">Feedback</span><span class="lang-es">Testimonios</span></span>
-        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 16px;">
+    <div class="container">
+      <div class="sec-head-row fade-up">
+        <div class="sec-head-wrap">
+          <div class="head-pixelitos" data-px-drift="1"><i></i><i></i><i></i><i></i></div>
+          <span class="chapter-num">05 &mdash; <span class="lang-en">Client Voices</span><span class="lang-es">Testimonios</span></span>
           <h2 class="section__title" style="margin: 0;">
-            <span class="lang-en">Client <span class="text-gradient">Reviews</span></span>
-            <span class="lang-es">Reseñas de <span class="text-gradient">Clientes</span></span>
+            <span class="lang-en">Client <span class="blue">Reviews</span></span>
+            <span class="lang-es">Reseñas de <span class="blue">Clientes</span></span>
           </h2>
-          <div class="reviews__summary-badge" id="reviews-summary-badge">
-            <div class="reviews__stars-row">
-              ${renderStarSvg(5, 14)}
-            </div>
-            <span class="reviews__rating-text">5.0 / 5.0</span>
-            <span class="badge badge--primary" style="font-size: 0.68rem; padding: 2px 8px;">
-              <span class="lang-en">Verified</span><span class="lang-es">Verificado</span>
-            </span>
+        </div>
+        <div class="glass reviews__summary-badge" id="reviews-summary-badge">
+          <div class="reviews__stars-row">
+            ${renderStarSvg(5, 14)}
           </div>
+          <span class="reviews__rating-text tabular">5.0 / 5.0</span>
+          <span class="pop-pill mono" style="margin:0;">
+            <span class="lang-en">Verified</span><span class="lang-es">Verificado</span>
+          </span>
         </div>
       </div>
 
@@ -36,13 +38,12 @@ export async function initReviews() {
         </div>
       </div>
 
-      <!-- Guarantee Footer Note -->
-      <div class="reviews__footer-banner fade-up" style="margin-top: 36px;">
+      <div class="glass reviews__footer-banner fade-up" style="margin-top: 24px;">
         <div class="reviews__banner-content">
-          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" style="color: var(--accent-primary); flex-shrink: 0;">
+          <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none" style="color: var(--accent); flex-shrink: 0;">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
-          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5;">
+          <p style="margin: 0; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5;">
             <span class="lang-en">Every review is submitted directly by real clients via private one-time delivery links.</span>
             <span class="lang-es">Todas las reseñas son enviadas directamente por clientes reales a través de enlaces privados únicos de entrega.</span>
           </p>
@@ -52,6 +53,7 @@ export async function initReviews() {
   `;
 
   await renderReviewsCards();
+  observeElements(section);
 }
 
 export async function renderReviewsCards() {
@@ -65,17 +67,17 @@ export async function renderReviewsCards() {
     if (badgeEl) badgeEl.style.display = 'none';
 
     container.innerHTML = `
-      <div class="reviews__empty-state" style="text-align: center; padding: 52px 24px; background: var(--bg-surface); border: 1px dashed var(--border-light); border-radius: var(--radius-lg); grid-column: 1 / -1;">
-        <div class="modal-icon-badge" style="margin: 0 auto 16px;">
+      <div class="glass reviews__empty-state" style="text-align: center; padding: 44px 24px; grid-column: 1 / -1;">
+        <div class="glass rev-icon-badge" style="margin: 0 auto 14px;">
           <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
           </svg>
         </div>
-        <h4 style="margin: 0 0 6px; color: var(--text-primary); font-family: var(--font-display); font-size: 1.15rem; font-weight: 700;">
+        <h4 style="margin: 0 0 6px; color: var(--text-primary); font-family: var(--font-display); font-size: 1.18rem; font-weight: 800;">
           <span class="lang-en">Awaiting Verified Reviews</span>
           <span class="lang-es">Esperando Primeras Reseñas</span>
         </h4>
-        <p style="margin: 0; color: var(--text-secondary); font-size: 0.88rem; max-width: 440px; margin: 0 auto; line-height: 1.6;">
+        <p style="margin: 0 auto; color: var(--text-secondary); font-size: 0.88rem; max-width: 440px; line-height: 1.6;">
           <span class="lang-en">Feedback from clients will be published here upon project delivery.</span>
           <span class="lang-es">Las valoraciones de los clientes aparecerán aquí conforme se entreguen los proyectos.</span>
         </p>
@@ -141,7 +143,7 @@ function renderStarSvg(count, size = 14) {
   for (let i = 1; i <= 5; i++) {
     const filled = i <= count;
     html += `
-      <svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${filled ? '#4fc3f7' : 'none'}" stroke="${filled ? '#4fc3f7' : 'rgba(255,255,255,0.2)'}" stroke-width="1.5">
+      <svg class="${filled ? '' : 'review-star--empty'}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6">
         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
       </svg>
     `;

@@ -215,12 +215,15 @@ export function initMusicPlayer() {
       widget.classList.add('mp--playing');
       dotEl.classList.add('mp-dot--active');
       playBtn.setAttribute('aria-label', 'Pause background music');
+      startWaveLoop();
     } else {
       iconPlay.style.display = '';
       iconEq.style.display   = 'none';
       widget.classList.remove('mp--playing');
       dotEl.classList.remove('mp-dot--active');
       playBtn.setAttribute('aria-label', 'Play background music');
+      stopWaveLoop();
+      drawIdleWaveOnce();
     }
   }
 
@@ -297,94 +300,112 @@ export function initMusicPlayer() {
     audio.currentTime = ratio * audio.duration;
   });
 
-  // ── 9. Waveform Visualizer & Ambient Glow Loop ─────────────────────────────
+  // ── 9. Waveform Visualizer & Ambient Glow Loop (0% Idle CPU when paused!) ──
   let lastFrameTime = 0;
-  const IDLE_FPS_INTERVAL = 1000 / 24;  // 24fps in idle to save CPU
-  const PLAY_FPS_INTERVAL = 1000 / 60;  // 60fps when active
+  const PLAY_FPS_INTERVAL = 1000 / 36; // Crisp 36fps audio visualizer (super smooth, low CPU)
+  let freqBuf = null;
+  let timeBuf = null;
 
   function getAudioEnergy() {
     if (!analyser || !isPlaying) return 0;
-    const buf = new Uint8Array(analyser.frequencyBinCount);
-    analyser.getByteFrequencyData(buf);
+    if (!freqBuf) freqBuf = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(freqBuf);
     let sum = 0;
-    for (let i = 0; i < buf.length; i++) sum += buf[i];
-    return sum / (buf.length * 255);
+    for (let i = 0; i < freqBuf.length; i++) sum += freqBuf[i];
+    return sum / (freqBuf.length * 255);
+  }
+
+  function drawIdleWaveOnce() {
+    const W = canvas.width;
+    const H = canvas.height;
+    canvasCtx.clearRect(0, 0, W, H);
+    glowEl.style.opacity = '0';
+
+    const grad = canvasCtx.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0,   'rgba(59, 130, 246, 0.18)');
+    grad.addColorStop(0.5, 'rgba(37, 99, 235, 0.48)');
+    grad.addColorStop(1,   'rgba(59, 130, 246, 0.18)');
+
+    canvasCtx.lineWidth = 1.5;
+    canvasCtx.strokeStyle = grad;
+    canvasCtx.shadowBlur = 0;
+    canvasCtx.beginPath();
+
+    const points = 40;
+    const sliceW = W / points;
+    for (let i = 0; i <= points; i++) {
+      const angle = (i / points) * Math.PI * 3 + idleClock;
+      const y = H / 2 + Math.sin(angle) * 3.5;
+      if (i === 0) canvasCtx.moveTo(0, y);
+      else canvasCtx.lineTo(i * sliceW, y);
+    }
+    canvasCtx.stroke();
+  }
+
+  function startWaveLoop() {
+    if (!rafId) rafId = requestAnimationFrame(drawWave);
+  }
+
+  function stopWaveLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
   }
 
   function drawWave(now = 0) {
+    if (!isPlaying || document.hidden) {
+      rafId = null;
+      return;
+    }
     rafId = requestAnimationFrame(drawWave);
 
-    const interval = isPlaying ? PLAY_FPS_INTERVAL : IDLE_FPS_INTERVAL;
-    if (now - lastFrameTime < interval) return;
+    if (now - lastFrameTime < PLAY_FPS_INTERVAL) return;
     lastFrameTime = now;
 
     const W = canvas.width;
     const H = canvas.height;
     canvasCtx.clearRect(0, 0, W, H);
 
-    // Dynamic Glow matching music amplitude
     const energy = getAudioEnergy();
-    if (isPlaying) {
-      const glowBlur = 18 + energy * 45;
-      glowEl.style.opacity = (0.3 + energy * 0.45).toFixed(2);
-      glowEl.style.filter = `blur(${glowBlur.toFixed(1)}px)`;
-    } else {
-      glowEl.style.opacity = '0';
-    }
+    glowEl.style.opacity = (0.28 + energy * 0.42).toFixed(2);
 
-    // Dynamic Gradient for Waveform
     const grad = canvasCtx.createLinearGradient(0, 0, W, 0);
-    if (isPlaying) {
-      grad.addColorStop(0,   'rgba(74, 222, 128, 0.4)');
-      grad.addColorStop(0.3, 'rgba(74, 222, 128, 0.95)');
-      grad.addColorStop(0.7, 'rgba(56, 189, 248, 0.95)');
-      grad.addColorStop(1,   'rgba(129, 140, 248, 0.4)');
-    } else {
-      grad.addColorStop(0,   'rgba(74, 222, 128, 0.15)');
-      grad.addColorStop(0.5, 'rgba(74, 222, 128, 0.4)');
-      grad.addColorStop(1,   'rgba(74, 222, 128, 0.15)');
-    }
+    grad.addColorStop(0,    'rgba(37, 99, 235, 0.35)');
+    grad.addColorStop(0.35, 'rgba(37, 99, 235, 0.95)');
+    grad.addColorStop(0.7,  'rgba(96, 165, 250, 0.95)');
+    grad.addColorStop(1,    'rgba(147, 197, 253, 0.4)');
 
-    canvasCtx.lineWidth = isPlaying ? 2.2 : 1.5;
+    canvasCtx.lineWidth = 2.1;
     canvasCtx.strokeStyle = grad;
-    canvasCtx.shadowColor = '#4ade80';
-    canvasCtx.shadowBlur = isPlaying ? (6 + energy * 10) : 0;
+    canvasCtx.shadowBlur = 0;
     canvasCtx.beginPath();
 
-    if (analyser && isPlaying) {
-      // Real-time audio waveform
+    if (analyser) {
       const binCount = analyser.frequencyBinCount;
-      const data = new Uint8Array(binCount);
-      analyser.getByteTimeDomainData(data);
-
-      const sliceW = W / binCount;
+      if (!timeBuf) timeBuf = new Uint8Array(binCount);
+      analyser.getByteTimeDomainData(timeBuf);
+      const step = 2;
+      const sliceW = W / (binCount / step);
       let x = 0;
-
-      for (let i = 0; i < binCount; i++) {
-        const v = data[i] / 128.0;
+      for (let i = 0; i < binCount; i += step) {
+        const v = timeBuf[i] / 128.0;
         const y = (v * H) / 2;
         if (i === 0) canvasCtx.moveTo(x, y);
         else canvasCtx.lineTo(x, y);
         x += sliceW;
-      }
-    } else {
-      // Smooth idle harmonic wave
-      idleClock += 0.035;
-      const points = 60;
-      const sliceW = W / points;
-      for (let i = 0; i <= points; i++) {
-        const angle = (i / points) * Math.PI * 3 + idleClock;
-        const y = H / 2 + Math.sin(angle) * 3.5;
-        if (i === 0) canvasCtx.moveTo(0, y);
-        else canvasCtx.lineTo(i * sliceW, y);
       }
     }
 
     canvasCtx.stroke();
   }
 
-  // Start visualizer loop
-  drawWave();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && isPlaying) startWaveLoop();
+  });
+
+  // Draw clean calm idle wave ONCE (no background CPU drain while music is paused!)
+  drawIdleWaveOnce();
 
   // ── 10. Cleanup ────────────────────────────────────────────────────────────
   window.addEventListener('beforeunload', () => {

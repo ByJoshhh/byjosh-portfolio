@@ -1,4 +1,5 @@
 import { setupGlitchDecode, runGlitchOnElement } from '../utils/glitch.js';
+import { firePixelWave } from '../utils/pixelEngine.js';
 
 export function initNavbar() {
   const navbar = document.getElementById('navbar');
@@ -15,13 +16,15 @@ export function initNavbar() {
         <a href="#reviews" class="navbar__link"><span class="lang-en">Reviews</span><span class="lang-es">Reseñas</span></a>
         <a href="#faq" class="navbar__link"><span class="lang-en">FAQ</span><span class="lang-es">FAQ</span></a>
         <a href="#contact" class="navbar__link"><span class="lang-en">Contact</span><span class="lang-es">Contacto</span></a>
-        <button id="theme-toggle" class="btn btn--outline" aria-label="Toggle Theme" style="padding: 6px 10px; display: flex; align-items: center;">
-          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <span class="navbar__actions-divider" aria-hidden="true"></span>
+        <button id="theme-toggle" class="navbar__icon-btn" aria-label="Toggle Theme">
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
         </button>
-        <button id="lang-toggle" class="btn btn--outline" style="padding: 6px 14px; font-size: 0.75rem;">
+        <button id="lang-toggle" class="navbar__icon-btn">
           <span class="lang-en">ES</span><span class="lang-es">EN</span>
         </button>
-        <a href="#contact" class="btn btn--primary" style="padding: 7px 18px; font-size: 0.78rem; font-weight: 700; border-radius: var(--radius-full); margin-left: 2px;">
+        <a href="#contact" class="btn btn--primary navbar__cta">
           <span class="lang-en">Commission</span><span class="lang-es">Cotizar</span>
         </a>
       </div>
@@ -41,57 +44,54 @@ export function initNavbar() {
     });
   }
 
-  // Throttled scroll handler — runs at most once per animation frame
   let scrollTicking = false;
+  const progressBar = document.getElementById('scroll-progress');
   window.addEventListener('scroll', () => {
     if (scrollTicking) return;
     scrollTicking = true;
     requestAnimationFrame(() => {
       const y = window.scrollY;
-      navbar.classList.toggle('scrolled', y > 50);
+      navbar.classList.toggle('scrolled', y > 40);
 
-      // Update scroll progress bar
-      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = scrollHeight > 0 ? (y / scrollHeight) * 100 : 0;
-      const progressBar = document.getElementById('scroll-progress');
-      if (progressBar) progressBar.style.width = progress + '%';
-
-      document.querySelectorAll('section[id]').forEach((sec) => {
-        const top = sec.offsetTop - 120;
-        const bottom = top + sec.offsetHeight;
-        const link = navbar.querySelector(`a[href="#${sec.id}"]`);
-        if (!link) return;
-        if (y >= top && y < bottom) {
-          navbar.querySelectorAll('.navbar__link').forEach((l) => l.classList.remove('active'));
-          link.classList.add('active');
-        }
-      });
+      if (progressBar) {
+        const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = scrollHeight > 0 ? Math.min(1, Math.max(0, y / scrollHeight)) : 0;
+        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
       scrollTicking = false;
     });
   }, { passive: true });
 
   const toggle = document.getElementById('nav-toggle');
   const menu = document.getElementById('nav-menu');
-  const links = document.querySelectorAll('.navbar__link');
   const langToggle = document.getElementById('lang-toggle');
   const themeToggle = document.getElementById('theme-toggle');
+  const moonIcon = document.getElementById('theme-icon-moon');
+  const sunIcon = document.getElementById('theme-icon-sun');
 
-  // Initialize theme from localStorage
-  const storedTheme = localStorage.getItem('theme');
-  if (storedTheme) {
-    document.documentElement.setAttribute('data-theme', storedTheme);
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (moonIcon && sunIcon) {
+      moonIcon.style.display = theme === 'light' ? '' : 'none';
+      sunIcon.style.display = theme === 'dark' ? '' : 'none';
+    }
   }
+
+  // Default to Haimiya White & Blue Liquid Glass ('light') unless user toggles
+  const storedTheme = localStorage.getItem('byjosh_theme_v2') || 'light';
+  applyTheme(storedTheme);
 
   if (themeToggle) {
     themeToggle.addEventListener('click', () => {
-      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', newTheme);
-      localStorage.setItem('theme', newTheme);
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      firePixelWave(() => {
+        applyTheme(newTheme);
+        localStorage.setItem('byjosh_theme_v2', newTheme);
+      }, 540);
     });
   }
 
-  // Initialize language from localStorage (or browser preference)
   const storedLang = localStorage.getItem('byjosh_lang');
   if (storedLang === 'es') {
     document.body.classList.add('lang-es');
@@ -114,7 +114,6 @@ export function initNavbar() {
     menu.classList.toggle('active');
   });
 
-  // Close menu when clicking outside
   document.addEventListener('click', (e) => {
     if (menu?.classList.contains('active') && !menu.contains(e.target) && e.target !== toggle) {
       toggle?.classList.remove('active');

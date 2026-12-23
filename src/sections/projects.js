@@ -3,6 +3,8 @@
  */
 import { scrollObserver } from '../utils/animations.js';
 import { getDynamicProjects, getCategories } from '../utils/cmsDB.js';
+import { firePixelWave, buildPixelBiteSvg } from '../utils/pixelEngine.js';
+import { isLitePerf } from '../utils/perfMode.js';
 
 const STATIC_DATA = [
     { title: 'Final Destination', cat: 'featured,geometry-dash,thumbnails', img: '/images/GD%20thumbnails/Final-Destination.webp', bg: 'linear-gradient(135deg, #4a1248, #0b0d14)', isNew: true },
@@ -172,55 +174,49 @@ export function renderProjectsGallery(section, data, categories) {
     return '<span class="lang-en">Digital Art</span><span class="lang-es">Arte Digital</span>';
   };
 
-  const getSpecsList = (cat) => {
-    if (cat.includes('thumbnails')) {
-      return [
-        { en: '4K Ultra-HD Resolution', es: 'Resolución 4K Ultra-HD' },
-        { en: 'Advanced Color Grading & CC', es: 'Color Grading y CC Avanzado' },
-        { en: 'High Click-Through Layout', es: 'Composición de Alto Impacto' }
-      ];
-    }
-    if (cat.includes('headers') || cat.includes('banners') || cat.includes('discord-banners')) {
-      return [
-        { en: 'Multi-Platform Ready (X/YT)', es: 'Dimensiones Multi-Plataforma' },
-        { en: 'Cinematic 3D & Anime Layering', es: 'Capas 3D y Anime Cinematográficas' },
-        { en: 'High-Fidelity Typography', es: 'Tipografía de Alta Fidelidad' }
-      ];
-    }
-    if (cat.includes('esports')) {
-      return [
-        { en: 'Pro Esports Org Standard', es: 'Estándar para Orgs de Esports' },
-        { en: 'Dynamic Match Branding', es: 'Branding Dinámico para Torneos' },
-        { en: 'Roster & Tournament Layouts', es: 'Layouts de Roster y Partidas' }
-      ];
-    }
-    return [
-      { en: 'High-Resolution Export', es: 'Exportación en Alta Resolución' },
-      { en: 'Custom Lighting & Textures', es: 'Iluminación y Texturas Custom' },
-      { en: '100% Original Composition', es: 'Composición 100% Original' }
-    ];
+  const countForFilter = (filterId) => {
+    if (filterId === 'all') return data.length;
+    return data.filter((p) => String(p.cat || '').split(',').includes(filterId)).length;
   };
 
   section.innerHTML = `
-    <div class="projects__container">
-      <div class="section__header fade-up">
-        <span class="section__tag"><span class="lang-en">Work Catalogue</span><span class="lang-es">Catálogo de Obras</span></span>
-        <h2 class="section__title"><span class="lang-en">Featured <span class="text-gradient">Creations</span></span><span class="lang-es">Creaciones <span class="text-gradient">Destacadas</span></span></h2>
+    <div class="projects__container container">
+      <div class="projects__top-bar">
+        <div class="sec-head-row fade-up">
+          <div class="sec-head-wrap">
+            <div class="head-pixelitos" data-px-drift="1"><i></i><i></i><i></i><i></i></div>
+            <span class="chapter-num">01 &mdash; <span class="lang-en">Archive</span><span class="lang-es">Galería</span></span>
+            <h2 class="section__title"><span class="lang-en">Selected <span class="blue">Works</span></span><span class="lang-es">Obras <span class="blue">Seleccionadas</span></span></h2>
+          </div>
+          <p class="projects__helper"><span class="lang-en">Tap any piece to inspect in 4K fullscreen.</span><span class="lang-es">Toca cualquier pieza para inspeccionarla en 4K.</span></p>
+        </div>
+
+        <div class="filter-scroll fade-up">
+          <div class="glass filter-bar" id="filterBar">
+            <div class="filter-pill-bg" id="filterPillBg"></div>
+            <button class="filter-btn filter-btn--active" data-filter="featured">
+              <span class="lang-en">Featured</span><span class="lang-es">Destacados</span>
+              <span class="filter-cnt">${countForFilter('featured')}</span>
+            </button>
+            <button class="filter-btn" data-filter="all">
+              <span class="lang-en">All</span><span class="lang-es">Todos</span>
+              <span class="filter-cnt">${countForFilter('all')}</span>
+            </button>
+            ${(categories || []).map(c => `
+              <button class="filter-btn" data-filter="${escapeHtml(c.id)}">
+                <span class="lang-en">${escapeHtml(c.name_en)}</span><span class="lang-es">${escapeHtml(c.name_es)}</span>
+                <span class="filter-cnt">${countForFilter(String(c.id))}</span>
+                ${c.badge ? `<span class="filter-badge">${escapeHtml(c.badge)}</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>
       </div>
-      <div class="projects__filters fade-up">
-        <button class="filter-btn filter-btn--active" data-filter="featured"><span class="lang-en">Featured</span><span class="lang-es">Destacados</span></button>
-        <button class="filter-btn" data-filter="all"><span class="lang-en">All</span><span class="lang-es">Todos</span></button>
-        ${(categories || []).map(c => `
-          <button class="filter-btn" data-filter="${escapeHtml(c.id)}">
-            <span class="lang-en">${escapeHtml(c.name_en)}</span><span class="lang-es">${escapeHtml(c.name_es)}</span>
-            ${c.badge ? `<span class="filter-badge">${escapeHtml(c.badge)}</span>` : ''}
-          </button>
-        `).join('')}
-      </div>
+
       <div class="projects__grid">
         ${data
           .map(
-            (p) => {
+            (p, idx) => {
             const projectCategories = String(p.cat || '');
             const projectTitle = escapeHtml(p.title);
             const fullUrl = safeProjectImageUrl(p.img);
@@ -231,46 +227,29 @@ export function renderProjectsGallery(section, data, categories) {
             const imgAttr = thumbUrl
               ? (isFeatured ? `src="${escapeHtml(thumbUrl)}"` : `data-src="${escapeHtml(thumbUrl)}"`)
               : '';
-            const specs = getSpecsList(projectCategories);
 
             return `
-          <div class="project-card card-spawn" data-categories="${escapeHtml(projectCategories)}" data-full-image="${escapeHtml(fullUrl)}">
+          <article class="glass project-card card-spawn" data-categories="${escapeHtml(projectCategories)}" data-full-image="${escapeHtml(fullUrl)}" data-title="${projectTitle}">
             <div class="project-card__top">
-              ${p.isNew ? '<div class="project-card__badge">NEW</div>' : ''}
+              ${p.isNew ? '<div class="project-card__badge mono">NEW</div>' : ''}
               <div class="project-card__image" style="background:${safeProjectBackground(p.bg)}">
                 <div class="skeleton-loader"></div>
                 <img ${imgAttr} data-full="${escapeHtml(fullUrl)}" alt="${projectTitle}" width="720" height="405" loading="lazy" decoding="async"
                      onload="this.classList.add('loaded'); const skel = this.previousElementSibling; if(skel && skel.classList.contains('skeleton-loader')) skel.remove();"
                      onerror="if(this.src !== this.dataset.full){ this.src = this.dataset.full; } else { this.closest('.project-card').style.display='none'; }">
+                ${buildPixelBiteSvg({ seed: idx + 31, cols: 45, rows: 4, cell: 12, className: 'px-bite-edge--card' })}
+                <div class="project-card__hover-pill">
+                  <span class="lang-en">Inspect 4K</span><span class="lang-es">Ver en 4K</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                </div>
               </div>
             </div>
             
-            <div class="project-card__content">
-              <div class="project-card__meta">
-                <span class="project-card__category-tag">${getCategoryLabel(projectCategories)}</span>
-              </div>
-              
+            <div class="project-card__caption">
               <h3 class="project-card__title">${projectTitle}</h3>
-              
-              <ul class="project-card__specs">
-                ${specs.map(s => `
-                  <li>
-                    <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" class="project-card__spec-icon">
-                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                    </svg>
-                    <span><span class="lang-en">${s.en}</span><span class="lang-es">${s.es}</span></span>
-                  </li>
-                `).join('')}
-              </ul>
-
-              <div class="project-card__footer">
-                <span class="project-card__action-btn">
-                  <span class="lang-en">View Fullscreen</span><span class="lang-es">Ver en Grande</span>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
-                </span>
-              </div>
+              <span class="project-card__category-tag mono">${getCategoryLabel(projectCategories)}</span>
             </div>
-          </div>`;
+          </article>`;
           }
           )
           .join('')}
@@ -278,32 +257,52 @@ export function renderProjectsGallery(section, data, categories) {
     </div>
   `;
 
-  // The gallery is rendered asynchronously after the initial page load. If the
-  // fade-up observer has already scanned the document, these new elements must
-  // be registered here or they remain at opacity: 0 while the cards appear.
   if (scrollObserver) {
     section
-      .querySelectorAll('.section__header.fade-up, .projects__filters.fade-up')
+      .querySelectorAll('.sec-head-row.fade-up, .filter-scroll.fade-up')
       .forEach((element) => scrollObserver.observe(element));
   }
 
   const btns = section.querySelectorAll('.filter-btn');
-  const cards = section.querySelectorAll('.project-card');
+  const cards = Array.from(section.querySelectorAll('.project-card'));
+  const filterBar = section.querySelector('#filterBar');
+  const pillBg = section.querySelector('#filterPillBg');
 
-  // Register each card with the scroll observer for spawn-on-scroll
-  // and stagger their delay so they pop in one-by-one
+  function moveFilterPill() {
+    const activeBtn = section.querySelector('.filter-btn--active');
+    if (!activeBtn || !pillBg) return;
+    pillBg.style.width = `${activeBtn.offsetWidth}px`;
+    pillBg.style.height = `${activeBtn.offsetHeight}px`;
+    pillBg.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
+  }
+
+  requestAnimationFrame(moveFilterPill);
+  document.fonts?.ready?.then(() => requestAnimationFrame(moveFilterPill));
+  if (filterBar && typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => requestAnimationFrame(moveFilterPill));
+    ro.observe(filterBar);
+  }
+  window.addEventListener('resize', moveFilterPill);
+  window.addEventListener('byjosh:langchange', () => requestAnimationFrame(moveFilterPill));
+
   if (scrollObserver) {
     cards.forEach((card, i) => {
-      card.style.transitionDelay = `${(i % 6) * 60}ms`; // max 6 in a row, 60ms apart
+      if (!isLitePerf()) {
+        card.style.transitionDelay = `${(i % 6) * 45}ms`;
+      }
       scrollObserver.observe(card);
     });
   }
 
   const lightbox = document.getElementById('lightbox');
   const lbImg = document.getElementById('lightbox-img');
+  const lbTitle = document.getElementById('lightbox-title');
+  const lbCat = document.getElementById('lightbox-cat');
+  const lbCounter = document.getElementById('lightbox-counter');
+  const lbPrev = document.getElementById('lightbox-prev');
+  const lbNext = document.getElementById('lightbox-next');
   const closeLb = document.getElementById('lightbox-close');
 
-  // Swap data-src → src only when a card enters the viewport
   function loadImg(img) {
     if (img && img.dataset.src) {
       img.src = img.dataset.src;
@@ -311,9 +310,8 @@ export function renderProjectsGallery(section, data, categories) {
     }
   }
 
-  // IntersectionObserver: loads image only when card is ~200px from entering view
   const imgObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
+    entries.forEach((entry) => {
       if (entry.isIntersecting) {
         loadImg(entry.target.querySelector('img'));
         imgObserver.unobserve(entry.target);
@@ -321,28 +319,86 @@ export function renderProjectsGallery(section, data, categories) {
     });
   }, { rootMargin: '200px 0px' });
 
+  let visibleCards = cards.filter((c) => c.dataset.categories.split(',').includes('featured'));
+  let activeLightboxIdx = 0;
+
+  function showLightboxAt(index, withWave = false) {
+    if (!visibleCards.length || !lightbox || !lbImg) return;
+    activeLightboxIdx = (index + visibleCards.length) % visibleCards.length;
+    const card = visibleCards[activeLightboxIdx];
+    const img = card.querySelector('img');
+    loadImg(img);
+    const fullSrc = card.dataset.fullImage || img?.dataset.full || img?.src;
+    const title = card.dataset.title || img?.alt || 'Artwork';
+    const catText = card.querySelector('.project-card__category-tag')?.textContent?.trim() || '4K ARTWORK';
+
+    const applyContent = () => {
+      if (fullSrc) lbImg.src = fullSrc;
+      lbImg.alt = title;
+      if (lbTitle) lbTitle.textContent = title;
+      if (lbCat) lbCat.textContent = catText.toUpperCase();
+      if (lbCounter) lbCounter.textContent = `${activeLightboxIdx + 1} / ${visibleCards.length}`;
+      lightbox.classList.add('active');
+      lightbox.setAttribute('aria-hidden', 'false');
+    };
+
+    if (withWave) {
+      firePixelWave(applyContent, 380);
+    } else {
+      applyContent();
+    }
+  }
+
   if (lightbox && lbImg && closeLb) {
     cards.forEach((card) => {
       card.addEventListener('click', () => {
-        const img = card.querySelector('img');
-        loadImg(img);
-        const fullSrc = card.dataset.fullImage || img?.dataset.full || img?.src;
-        if (fullSrc) lbImg.src = fullSrc;
-        lightbox.classList.add('active');
+        const idx = visibleCards.indexOf(card);
+        showLightboxAt(idx >= 0 ? idx : 0, true);
       });
     });
 
     const closeLightbox = () => {
       lightbox.classList.remove('active');
+      lightbox.setAttribute('aria-hidden', 'true');
       setTimeout(() => {
-        lbImg.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-      }, 300);
+        if (!lightbox.classList.contains('active')) {
+          lbImg.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        }
+      }, 280);
     };
 
-    closeLb.addEventListener('click', closeLightbox);
-    lightbox.addEventListener('click', (e) => {
-      if(e.target === lightbox) closeLightbox();
-    });
+    closeLb.onclick = closeLightbox;
+    if (lbPrev) lbPrev.onclick = () => showLightboxAt(activeLightboxIdx - 1, false);
+    if (lbNext) lbNext.onclick = () => showLightboxAt(activeLightboxIdx + 1, false);
+    lightbox.onclick = (e) => {
+      if (e.target === lightbox) closeLightbox();
+    };
+
+    // Touch swipe left/right inside 4K Lightbox for mobile devices
+    if (!lightbox._swipeBound) {
+      lightbox._swipeBound = true;
+      let lbTouchX = 0;
+      lightbox.addEventListener('touchstart', (e) => {
+        lbTouchX = e.changedTouches[0]?.clientX || 0;
+      }, { passive: true });
+      lightbox.addEventListener('touchend', (e) => {
+        const dx = (e.changedTouches[0]?.clientX || 0) - lbTouchX;
+        if (Math.abs(dx) > 48) {
+          if (dx < 0) lbNext?.click();
+          else lbPrev?.click();
+        }
+      }, { passive: true });
+    }
+
+    if (!window._byjoshLightboxKeyBound) {
+      window._byjoshLightboxKeyBound = true;
+      window.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('active')) return;
+        if (e.key === 'Escape') closeLb.click();
+        if (e.key === 'ArrowLeft') lbPrev?.click();
+        if (e.key === 'ArrowRight') lbNext?.click();
+      });
+    }
   }
 
   btns.forEach((btn) =>
@@ -350,25 +406,31 @@ export function renderProjectsGallery(section, data, categories) {
       const f = btn.dataset.filter;
       btns.forEach((b) => b.classList.remove('filter-btn--active'));
       btn.classList.add('filter-btn--active');
+      moveFilterPill();
+
+      // Auto-center tapped pill smoothly on mobile horizontal touch strip
+      if (window.innerWidth <= 680) {
+        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+
+      visibleCards = [];
       cards.forEach((card) => {
         const cats = card.dataset.categories.split(',');
         const show = f === 'all' || cats.includes(f);
         if (show) {
+          visibleCards.push(card);
           card.style.display = 'block';
-          // trigger reflow so transition plays
-          void card.offsetWidth;
           card.style.opacity = '1';
           card.style.transform = 'scale(1)';
-          // Start observing so image loads when it scrolls into view
           imgObserver.observe(card);
         } else {
           card.style.opacity = '0';
-          card.style.transform = 'scale(0.8)';
+          card.style.transform = 'scale(0.95)';
           setTimeout(() => {
             if (card.style.opacity === '0') {
               card.style.display = 'none';
             }
-          }, 300);
+          }, 220);
         }
       });
     })
@@ -379,19 +441,16 @@ export function renderProjectsGallery(section, data, categories) {
     cards.forEach((card) => {
       const cats = card.dataset.categories.split(',');
       if (cats.includes('featured')) {
-        // Featured cards are visible — observe so image loads as it scrolls into view
         imgObserver.observe(card);
       } else {
-        // Non-featured cards start hidden
         card.style.display = 'none';
         card.style.opacity = '0';
-        card.style.transform = 'scale(0.8)';
+        card.style.transform = 'scale(0.92)';
       }
     });
   }
 
-  // --- 3D Tilt Effect (Desktop Only) ---
-  if (window.matchMedia("(pointer: fine)").matches) {
+  if (!isLitePerf() && window.matchMedia('(pointer: fine)').matches) {
     cards.forEach((card) => {
       let ticking = false;
       card.addEventListener('mousemove', (e) => {
@@ -402,10 +461,9 @@ export function renderProjectsGallery(section, data, categories) {
             const y = e.clientY - rect.top;
             const centerX = rect.width / 2;
             const centerY = rect.height / 2;
-            const rotateX = ((y - centerY) / centerY) * -5; // max 5deg tilt
-            const rotateY = ((x - centerX) / centerX) * 5;
-            
-            // Only apply tilt if the card is fully visible (opacity 1)
+            const rotateX = ((y - centerY) / centerY) * -3.5;
+            const rotateY = ((x - centerX) / centerX) * 3.5;
+
             if (card.style.opacity !== '0') {
               card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
             }
@@ -417,14 +475,13 @@ export function renderProjectsGallery(section, data, categories) {
 
       card.addEventListener('mouseleave', () => {
         if (card.style.opacity !== '0') {
-          card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)`;
+          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)';
         }
-        // Small delay to let it animate back before removing the inline transform
         setTimeout(() => {
           if (card.style.opacity !== '0' && !card.matches(':hover')) {
-            card.style.transform = 'scale(1)'; // reset to standard
+            card.style.transform = 'scale(1)';
           }
-        }, 300);
+        }, 280);
       });
     });
   }

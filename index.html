@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-glass="frosted">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="ByJosh — Professional Graphic Designer specializing in anime, gaming, and digital art. Available for freelance work.">
   <meta name="keywords" content="graphic design, freelance designer, anime art, gaming thumbnails, digital art, ByJosh, Josh EMM">
   <meta name="author" content="Josh EMM.">
@@ -12,8 +12,8 @@
   <meta name="twitter:image" content="https://byjosh-portfolio.vercel.app/images/GD%20thumbnails/Sunix-Grief-THUMBNAIL.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#0b0d14">
-  <title>ByJosh | Graphic Designer &amp; Digital Artist</title>
+  <meta name="theme-color" content="#2563eb">
+  <title>ByJosh. | Graphic Designer &amp; Visual Playground</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -21,8 +21,9 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="preload" href="/images/haimiya-walk.anim.webp" as="image" type="image/webp">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="/images/personaje_caminando.anim.webp" as="image" type="image/webp">
+  <link rel="preload" href="/images/personaje_pose.anim.webp?v=hq3" as="image" type="image/webp">
   <script>
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
@@ -31,33 +32,90 @@
   </script>
 </head>
 <body>
-  <!-- Preloader -->
+  <!-- Apple Liquid Glass Ambient Glow Orbs + Pixelitos Canvases -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow-orb o1"></div>
+    <div class="glow-orb o2"></div>
+    <div class="glow-orb o3"></div>
+    <div class="glow-orb o4"></div>
+  </div>
+  <canvas id="ambientPixelCanvas" aria-hidden="true"></canvas>
+  <canvas id="pixelTransitionCanvas" aria-hidden="true"></canvas>
+
+  <!-- Liquid Glass Notification Toast -->
+  <div class="glass glass-strong toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Preloader: ByJosh Liquid Glass Curtain -> Walking Haimiya at 100% -> Pixel Wave Dissolve -->
   <div id="preloader" class="preloader">
-    <div class="preloader__content">
-      <span class="preloader__logo">By<span class="text-gradient">Josh</span>.</span>
+    <div class="preloader__stage">
+      <div class="preloader__complete-stage" id="preloader-walker" aria-hidden="true">
+        <div class="preloader__walker-glow"></div>
+        <img
+          src="/images/personaje_caminando.anim.webp"
+          alt="Haimiya Walking"
+          class="preloader__walker-img"
+          width="211"
+          height="348"
+          fetchpriority="high"
+          decoding="sync"
+          onerror="if(this.src.indexOf('personaje_caminando.gif')===-1){this.src='/images/personaje_caminando.gif';}"
+        >
+      </div>
+      <span class="preloader__logo">By<span>Josh.</span></span>
       <div class="preloader__bar-container">
         <div class="preloader__bar" id="preloader-bar"></div>
       </div>
-      <div class="preloader__text" id="preloader-text">0%</div>
+      <div class="preloader__text mono tabular" id="preloader-text">0%</div>
     </div>
   </div>
 
   <!-- Scroll Progress -->
   <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- Floating Vertical Pixel Chapter Rail (Root Stacking Context — Always Visible Across All Sections) -->
+  <nav class="pixel-rail" id="pixel-rail" aria-label="Section chapters">
+    <button type="button" class="pixel-rail__item is-active" data-section="hero" aria-label="Intro"><span class="pixel-rail__sq"></span><span class="glass pixel-rail__tip mono">00 &middot; INTRO</span></button>
+    <button type="button" class="pixel-rail__item" data-section="projects" aria-label="Works"><span class="pixel-rail__sq"></span><span class="glass pixel-rail__tip mono">01 &middot; WORKS</span></button>
+    <button type="button" class="pixel-rail__item" data-section="about" aria-label="About"><span class="pixel-rail__sq"></span><span class="glass pixel-rail__tip mono">02 &middot; ABOUT</span></button>
+    <button type="button" class="pixel-rail__item" data-section="services" aria-label="Craft"><span class="pixel-rail__sq"></span><span class="glass pixel-rail__tip mono">03 &middot; CRAFT</span></button>
+    <button type="button" class="pixel-rail__item" data-section="pricing" aria-label="Pricing"><span class="pixel-rail__sq"></span><span class="glass pixel-rail__tip mono">04 &middot; MENU</span></button>
+    <button type="button" class="pixel-rail__item" data-section="reviews" aria-label="Reviews"><span class="pixel-rail__sq"></span><span class="glass pixel-rail__tip mono">05 &middot; REVIEWS</span></button>
+    <button type="button" class="pixel-rail__item" data-section="faq" aria-label="FAQ"><span class="pixel-rail__sq"></span><span class="glass pixel-rail__tip mono">06 &middot; FAQ</span></button>
+    <button type="button" class="pixel-rail__item" data-section="contact" aria-label="Contact"><span class="pixel-rail__sq"></span><span class="glass pixel-rail__tip mono">07 &middot; CONTACT</span></button>
+  </nav>
   
   <!-- Custom Cursor -->
   <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
   <div class="cursor-outline" id="cursor-outline" aria-hidden="true"></div>
 
-  <!-- Lightbox -->
-  <div id="lightbox" class="lightbox" aria-hidden="true">
-    <div class="lightbox-close" id="lightbox-close">&times;</div>
-    <img id="lightbox-img" src="" alt="Full Size Project">
+  <!-- 4K Liquid Glass Lightbox Inspector -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="glass glass-strong lightbox__card">
+      <div class="lightbox__head">
+        <div>
+          <span class="mono lightbox__cat" id="lightbox-cat">4K ARTWORK</span>
+          <h3 class="lightbox__title" id="lightbox-title">Artwork</h3>
+        </div>
+        <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="lightbox__stage">
+        <span class="corner-px tl"></span><span class="corner-px tr"></span>
+        <span class="corner-px bl"></span><span class="corner-px br"></span>
+        <img id="lightbox-img" src="" alt="Full Size Project">
+      </div>
+      <div class="lightbox__foot">
+        <span class="mono lightbox__counter tabular" id="lightbox-counter">1 / 1</span>
+        <div class="lightbox__nav">
+          <button type="button" class="btn btn-glass lightbox__nav-btn" id="lightbox-prev" aria-label="Previous artwork">&larr;</button>
+          <button type="button" class="btn btn-glass lightbox__nav-btn" id="lightbox-next" aria-label="Next artwork">&rarr;</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Success Modal -->
   <div id="success-modal" class="success-modal" aria-hidden="true">
-    <div class="success-modal__content">
+    <div class="glass glass-strong success-modal__content">
       <div class="success-icon">
         <svg viewBox="0 0 52 52">
           <circle class="success-icon__circle" cx="26" cy="26" r="25" fill="none"/>
@@ -78,20 +136,38 @@
   <img src="/images/sakura-branch-corner.png" alt="" class="sakura-decor sakura-decor--top-left" aria-hidden="true" decoding="async">
   <img src="/images/sakura-branch-top.png" alt="" class="sakura-decor sakura-decor--top-right" aria-hidden="true" decoding="async">
 
-  <nav id="navbar" aria-label="Main navigation"></nav>
+  <div class="page-shell">
+    <nav id="navbar" class="navbar" aria-label="Main navigation"></nav>
 
-  <main>
-    <section id="hero" class="hero"></section>
-    <section id="about" class="about"></section>
-    <section id="projects" class="projects"></section>
-    <section id="services" class="services"></section>
-    <section id="pricing" class="pricing" style="padding: 80px 0;"></section>
-    <section id="reviews" class="reviews" style="padding: 40px 0 80px 0;"></section>
-    <section id="faq" class="faq" style="padding: 40px 0 80px 0;"></section>
-    <section id="contact" class="contact"></section>
-  </main>
+    <main>
+      <section id="hero" class="hero"></section>
 
-  <footer id="footer"></footer>
+      <div class="pixel-band-wrap tall"><canvas class="pixel-band" data-top="--bg" data-bot="--bg-tint" data-seed="1"></canvas></div>
+      <section id="projects" class="projects section--tint"></section>
+
+      <div class="pixel-band-wrap"><canvas class="pixel-band" data-top="--bg-tint" data-bot="--bg" data-seed="2"></canvas></div>
+      <section id="about" class="about"></section>
+
+      <div class="pixel-band-wrap"><canvas class="pixel-band" data-top="--bg" data-bot="--bg-alt" data-seed="3"></canvas></div>
+      <section id="services" class="services section--alt"></section>
+
+      <div class="pixel-band-wrap"><canvas class="pixel-band" data-top="--bg-alt" data-bot="--bg" data-seed="4"></canvas></div>
+      <section id="pricing" class="pricing"></section>
+
+      <div class="pixel-band-wrap"><canvas class="pixel-band" data-top="--bg" data-bot="--bg-tint" data-seed="5"></canvas></div>
+      <section id="reviews" class="reviews section--tint"></section>
+
+      <div class="pixel-band-wrap"><canvas class="pixel-band" data-top="--bg-tint" data-bot="--bg" data-seed="6"></canvas></div>
+      <section id="faq" class="faq"></section>
+
+      <div class="pixel-band-wrap"><canvas class="pixel-band" data-top="--bg" data-bot="--bg-alt" data-seed="7"></canvas></div>
+      <section id="contact" class="contact section--alt"></section>
+
+      <div class="pixel-band-wrap"><canvas class="pixel-band" data-top="--bg-alt" data-bot="--bg" data-seed="8"></canvas></div>
+    </main>
+
+    <footer id="footer"></footer>
+  </div>
 
   <script type="module" src="/src/main.js"></script>
 </body>

@@ -1,8 +1,17 @@
+/**
+ * Custom Cursor — Sleep-on-settle rAF loop (0% CPU when mouse is idle, skipped on touch devices).
+ */
 export function initCursor() {
   const dot = document.getElementById('cursor-dot');
   const outline = document.getElementById('cursor-outline');
-
   if (!dot || !outline) return;
+
+  // Never run custom cursor or rAF loop on touch / mobile devices
+  if (!window.matchMedia('(pointer: fine)').matches) {
+    dot.style.display = 'none';
+    outline.style.display = 'none';
+    return;
+  }
 
   let mouseX = window.innerWidth / 2;
   let mouseY = window.innerHeight / 2;
@@ -10,70 +19,82 @@ export function initCursor() {
   let dotY = mouseY;
   let outlineX = mouseX;
   let outlineY = mouseY;
-
-  // Track mouse movement (only store coordinates, don't update DOM here)
-  window.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-  });
-
   let isHovering = false;
   let currentScale = 1;
+  let rafId = null;
 
-  // Performant smooth animation loop synced with screen refresh rate
+  const wake = () => {
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  };
+
   const loop = () => {
-    // Dot follows almost instantly, but inside rAF to prevent layout thrashing
-    dotX += (mouseX - dotX) * 0.8;
-    dotY += (mouseY - dotY) * 0.8;
-    
-    // Outline trails behind smoothly (0.15 interpolation is buttery smooth, masks lag)
-    outlineX += (mouseX - outlineX) * 0.15;
-    outlineY += (mouseY - outlineY) * 0.15;
-    
-    // Smoothly interpolate scale for hover effect
-    const targetScale = isHovering ? 1.5 : 1;
-    currentScale += (targetScale - currentScale) * 0.15;
-    
-    // Dot is 8x8px, subtract 4px to center it (since JS overwrites CSS translate -50%)
-    dot.style.transform = `translate3d(${dotX - 4}px, ${dotY - 4}px, 0)`;
-    outline.style.transform = `translate3d(${outlineX}px, ${outlineY}px, 0) scale(${currentScale})`;
-    
-    requestAnimationFrame(loop);
-  };
-  loop();
+    dotX += (mouseX - dotX) * 0.72;
+    dotY += (mouseY - dotY) * 0.72;
+    outlineX += (mouseX - outlineX) * 0.18;
+    outlineY += (mouseY - outlineY) * 0.18;
 
-  // Add hover scale effect to interactive elements
-  const addHoverEffects = () => {
-    const interactables = document.querySelectorAll('a, button, .filter-btn, .project-card, input, textarea');
-    interactables.forEach(el => {
-      // Prevent attaching multiple times if called again
-      if (el.dataset.cursorAttached) return;
-      el.dataset.cursorAttached = 'true';
+    const targetScale = isHovering ? 1.45 : 1;
+    currentScale += (targetScale - currentScale) * 0.2;
 
-      el.addEventListener('mouseenter', () => {
-        isHovering = true;
-        outline.classList.add('hovering');
-      });
-      el.addEventListener('mouseleave', () => {
-        isHovering = false;
-        outline.classList.remove('hovering');
-      });
-    });
-  };
+    dot.style.transform = `translate3d(${(dotX - 4).toFixed(1)}px, ${(dotY - 4).toFixed(1)}px, 0)`;
+    outline.style.transform = `translate3d(${outlineX.toFixed(1)}px, ${outlineY.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)})`;
 
-  addHoverEffects();
-
-  // Lightweight delegation — instead of MutationObserver watching ALL DOM changes,
-  // use event delegation on document to catch dynamically added elements
-  document.body.addEventListener('mouseenter', (e) => {
-    const el = e.target;
-    if (el.matches('a, button, .filter-btn, .project-card, input, textarea') && !el.dataset.cursorAttached) {
-      el.dataset.cursorAttached = 'true';
-      el.addEventListener('mouseenter', () => outline.classList.add('hovering'));
-      el.addEventListener('mouseleave', () => outline.classList.remove('hovering'));
+    // Sleep automatically once settled — 0% idle CPU!
+    if (
+      Math.abs(mouseX - outlineX) > 0.2 ||
+      Math.abs(mouseY - outlineY) > 0.2 ||
+      Math.abs(targetScale - currentScale) > 0.005
+    ) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = null;
     }
-  }, true);
+  };
 
-  // Also directly handle lightbox close button since it's critical
-  document.addEventListener('click', () => outline.classList.remove('hovering'));
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      wake();
+    },
+    { passive: true }
+  );
+
+  // Single lightweight hover check via pointerover/pointerout delegation (no per-element listener leak)
+  const INTERACTIVE = 'a, button, .filter-btn, .project-card, .craft-row, input, textarea';
+
+  document.addEventListener(
+    'pointerover',
+    (e) => {
+      if (e.target.closest?.(INTERACTIVE)) {
+        if (!isHovering) {
+          isHovering = true;
+          outline.classList.add('hovering');
+          wake();
+        }
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'pointerout',
+    (e) => {
+      if (e.target.closest?.(INTERACTIVE) && !e.relatedTarget?.closest?.(INTERACTIVE)) {
+        if (isHovering) {
+          isHovering = false;
+          outline.classList.remove('hovering');
+          wake();
+        }
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('click', () => {
+    isHovering = false;
+    outline.classList.remove('hovering');
+    wake();
+  });
 }

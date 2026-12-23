@@ -1,47 +1,67 @@
 /**
- * About — bio, clean badges (no emoji), and animated stat counters.
+ * About — Exact "About Me" stats (3+ YEARS EXPERIENCE, 140+ PROJECTS COMPLETED)
+ * and exact staggered 3-GIF floating frameless composition.
  */
 export function initAbout() {
   const about = document.getElementById('about');
   if (!about) return;
 
   about.innerHTML = `
-    <div class="about__content">
-      <div class="about__left">
-        <div class="section__header section__header--left fade-up" style="margin-bottom: 32px;">
-          <span class="section__tag"><span class="lang-en">Who is</span><span class="lang-es">Quién soy</span></span>
-          <h2 class="section__title"><span class="lang-en">About <span class="text-gradient">Me</span></span><span class="lang-es">Sobre <span class="text-gradient">Mí</span></span></h2>
-        </div>
-        <div class="about__bio fade-up">
-          <p>
-            <span class="lang-en">Hi, I'm Josh. Design is one of my hobbies that I've been polishing for the last 3.5 years, so welcome! Currently, I dedicate myself to creating headers, banners, thumbnails, overlays, and even programmer-level GUI interface designs. So if you're looking for something similar, you're in the right place!</span>
-            <span class="lang-es">Hola soy Josh, el diseño es uno de mis hobbies que he estado puliendo desde estos ultimos 3.5 años, asi que bienvenido, actualmente me dedico a realizar headers, banners, miniaturas, overlays, y hasta diseños GUI interfaz a nivel programador, a si que si estas buscando algo similar estas en el sitio correcto!</span>
-          </p>
-          <p>
-            <span class="lang-en">My focus ranges mainly from chaotic aesthetics to something simpler, with absolutely polished compositions using tools like Adobe Photoshop 2025 and Blender. I believe the most important thing is to deliver a totally high-quality design to the client within a very reasonable timeframe.</span>
-            <span class="lang-es">Mi enfoque principalmente va hacia la estetica caotia a algo mas simple, composiciones absolutamente pulidos usando herramientas como Adobe Photoshop 2025 y Blender, en el cual pienso que lo mas importante es entregarle al cliente un diseño totalmente de calidad con un tiempo de entrega bastante razonable.</span>
-          </p>
-          <div class="about__badges">
-            <span class="badge badge--accent"><span class="lang-en">Available for Freelance</span><span class="lang-es">Disponible para Freelance</span></span>
-            <span class="badge badge--primary"><span class="lang-en">Student</span><span class="lang-es">Estudiante</span></span>
-            <span class="badge badge--secondary"><span class="lang-en">United States</span><span class="lang-es">United States</span></span>
+    <div class="container">
+      <div class="about__content">
+        <div class="about__left fade-up">
+          <div class="sec-head-wrap">
+            <div class="head-pixelitos" data-px-drift="-1"><i></i><i></i><i></i><i></i></div>
+            <span class="chapter-num">02 &mdash; <span class="lang-en">Who Is</span><span class="lang-es">Quién Soy</span></span>
+            <h2 class="section__title about__headline">
+              <span class="lang-en">About <span class="blue">Me</span></span>
+              <span class="lang-es">Sobre <span class="blue">Mí</span></span>
+            </h2>
+          </div>
+
+          <div class="about__bio">
+            <p>
+              <span class="lang-en">Hi, I'm Josh. Design is one of my hobbies that I've been polishing for the last 3.5 years, so welcome! Currently, I dedicate myself to creating headers, banners, thumbnails, overlays, and even programmer-level GUI interface designs. So if you're looking for something similar, you're in the right place!</span>
+              <span class="lang-es">Hola soy Josh, el diseño es uno de mis hobbies que he estado puliendo desde estos últimos 3.5 años, así que bienvenido. Actualmente me dedico a realizar headers, banners, miniaturas, overlays y hasta diseños GUI interfaz a nivel programador, ¡así que si estás buscando algo similar estás en el sitio correcto!</span>
+            </p>
+            <p>
+              <span class="lang-en">My focus ranges mainly from chaotic aesthetics to something simpler, with absolutely polished compositions using tools like Adobe Photoshop 2025 and Blender. I believe the most important thing is to deliver a totally high-quality design to the client within a very reasonable timeframe.</span>
+              <span class="lang-es">Mi enfoque principalmente va desde la estética caótica hasta algo más simple, composiciones absolutamente pulidas usando herramientas como Adobe Photoshop 2025 y Blender, donde lo más importante es entregarle al cliente un diseño de máxima calidad en un tiempo bastante razonable.</span>
+            </p>
+
+            <div class="about__badges">
+              <span class="pill-tag pill-tag--green"><span class="lang-en">Available for Freelance</span><span class="lang-es">Disponible para Freelance</span></span>
+              <span class="pill-tag pill-tag--blue"><span class="lang-en">Student</span><span class="lang-es">Estudiante</span></span>
+              <span class="pill-tag"><span class="lang-en">United States</span><span class="lang-es">United States</span></span>
+            </div>
+          </div>
+
+          <div class="metric-pair tabular fade-up">
+            <div class="glass metric-box metric-box--centered">
+              <span class="stat-card__number metric-num metric-num--sky" data-target="3" data-dec="0" data-suffix="+">3+</span>
+              <span class="metric-lbl metric-lbl--caps"><span class="lang-en">YEARS EXPERIENCE</span><span class="lang-es">AÑOS DE EXPERIENCIA</span></span>
+            </div>
+            <div class="glass metric-box metric-box--centered">
+              <span class="stat-card__number metric-num metric-num--sky" data-target="140" data-dec="0" data-suffix="+">140+</span>
+              <span class="metric-lbl metric-lbl--caps"><span class="lang-en">PROJECTS COMPLETED</span><span class="lang-es">PROYECTOS COMPLETADOS</span></span>
+            </div>
           </div>
         </div>
-        <div class="about__stats fade-up stagger-children" style="margin-top: 40px;">
-          <div class="stat-card fade-up">
-            <span class="stat-card__number" data-target="3" data-suffix="+">0+</span>
-            <span class="stat-card__label"><span class="lang-en">Years Experience</span><span class="lang-es">Años de Experiencia</span></span>
+
+        <!-- Exact Staggered 3-Image Floating Composition (Straight, Frameless, Parallax) -->
+        <div class="about__stagger-stage fade-up">
+          <div class="about__stagger-card about__stagger-card--1" data-parallax="-16">
+            <img src="/images/senpai-mio.anim.webp" alt="Haimiya Mio aesthetic 1" width="360" height="357" loading="lazy" decoding="async">
           </div>
-          <div class="stat-card fade-up" style="transition-delay: 150ms;">
-            <span class="stat-card__number" data-target="140" data-suffix="+">0+</span>
-            <span class="stat-card__label"><span class="lang-en">Projects Completed</span><span class="lang-es">Proyectos Completados</span></span>
+
+          <div class="about__stagger-card about__stagger-card--2" data-parallax="14">
+            <img src="/images/haimiya-anime.anim.webp" alt="Haimiya Mio aesthetic 2" width="498" height="498" loading="lazy" decoding="async">
+          </div>
+
+          <div class="about__stagger-card about__stagger-card--3" data-parallax="-20">
+            <img src="/images/superbad-whats-up.anim.webp" alt="McLovin Superbad" width="498" height="280" loading="lazy" decoding="async">
           </div>
         </div>
-      </div>
-      <div class="about__visuals fade-up" style="animation-delay: 0.3s">
-        <img src="/images/senpai-mio.anim.webp" alt="Anime aesthetic 1" class="about__gif about__gif--1" width="360" height="357" loading="lazy" decoding="async">
-        <img src="/images/haimiya-anime.anim.webp" alt="Anime aesthetic 2" class="about__gif about__gif--2" width="498" height="498" loading="lazy" decoding="async">
-        <img src="/images/superbad-whats-up.anim.webp" alt="McLovin Superbad" class="about__gif about__gif--3" width="498" height="280" loading="lazy" decoding="async">
       </div>
     </div>
   `;
