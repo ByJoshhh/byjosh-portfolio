@@ -7,6 +7,9 @@ import { firePixelWave, fireStagePixelWave, buildPixelBiteSvg } from '../utils/p
 import { isLitePerf } from '../utils/perfMode.js';
 
 const STATIC_DATA = [
+    { title: 'Nhelv - GGabriel', cat: 'featured,geometry-dash,thumbnails', img: '/images/GD%20thumbnails/Nhelv-GGabriel.webp', bg: 'linear-gradient(135deg, #6b0f1a, #0b0d14)', isNew: true },
+    { title: 'Omega - Fer', cat: 'featured,geometry-dash,thumbnails', img: '/images/GD%20thumbnails/Omega-Fer.webp', bg: 'linear-gradient(135deg, #3b1363, #0b0d14)', isNew: true },
+    { title: 'JoseAngel • My Chemical Romance', cat: 'featured,headers', img: '/images/Headers/JoseAngel-Chemical-Romance-Header.webp', bg: 'linear-gradient(135deg, #5a0b12, #0b0d14)', isNew: true },
     { title: 'Final Destination', cat: 'featured,geometry-dash,thumbnails', img: '/images/GD%20thumbnails/Final-Destination.webp', bg: 'linear-gradient(135deg, #4a1248, #0b0d14)', isNew: true },
     { title: 'Sonic Wave & SWI - Sunix', cat: 'featured,geometry-dash,thumbnails', img: '/images/GD%20thumbnails/Sunix-SW-SWI-Aniversario.webp', bg: 'linear-gradient(135deg, #0b3d6b, #0b0d14)', isNew: true },
     { title: 'Cejitas • Alice Madness Returns', cat: 'featured,banners', img: '/images/Banners/Cejitas-Alice-Madness-Returns.webp', bg: 'linear-gradient(135deg, #0d1b2a, #1b263b)', isNew: true },
