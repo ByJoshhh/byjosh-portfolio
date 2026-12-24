@@ -185,7 +185,7 @@ export function initHero() {
           <button type="button" class="hero-mascot-card hero-beat-1" id="haimiya-opener-btn" aria-label="Haimiya Studio Mascot">
             <span class="hero-mascot-card__glow" aria-hidden="true"></span>
             <img
-              src="/images/personaje_pose.anim.webp?v=hq3"
+              src="/images/personaje_pose.anim.webp?v=hq4"
               alt="Haimiya Mio"
               class="hero-mascot-card__img"
               width="631"
