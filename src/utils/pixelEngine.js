@@ -1,16 +1,17 @@
 /**
- * Pixel Engine — Principal-Grade Low-CPU & Mobile Architecture:
- * 1. Shared Data-URI SVG Pixel-Bite Textures (4 cached variants -> replaces ~8,100 inline <rect> DOM nodes!)
- * 2. Unified Single Background Canvas (combines soft dust motes + crisp pastel pixelitos on ONE DPR=1 layer,
- *    NEVER cleared/dirtied during active scroll so CPU scroll-blit runs in <1ms/frame!)
- * 3. Static-baked section pixel dividers (drawn ONCE on init/resize/theme, 0 scroll redraws!)
- *    + merged vertical column spans on #jp-mountain-erode (65% fewer fillRect calls!)
+ * Pixel Engine — Authentic 16-bit Pixel-Art Snow + Cofounder Pixel Erosion:
+ * 1. 3-Depth Pixel-Art Snowfall (exact winter pixel-art cadence: far 2px mist squares,
+ *    mid 3-4px frosty blocks, near 5px pixel `+` snowflakes snapped to a crisp 2px pixel grid,
+ *    batched by layer for ultra-low CPU usage and paused briefly during active scroll for <1ms scroll-blit!)
+ * 2. Shared Data-URI SVG Pixel-Bite Textures (4 cached variants -> replaces ~8,100 inline <rect> DOM nodes)
+ * 3. Static-baked section pixel dividers (0 scroll redraws) + column-merged #jp-mountain-erode
  */
 import { isLitePerf } from './perfMode.js';
 
 const bandStates = [];
-const ambParticles = [];
-const dustMotes = [];
+const snowFar = [];
+const snowMid = [];
+const snowNear = [];
 const burstParticles = [];
 const trailParticles = [];
 let ambCanvas = null;
@@ -33,7 +34,13 @@ let themeCache = {
   bite: ['#ffffff', '#f1f6ff', '#e0ebfc'],
   accentPalette: ['#3b82f6', '#93c5fd', '#67e8f9', '#f9a8d4'],
   burstPalette: ['#2563eb', '#93c5fd', '#67e8f9', '#f9a8d4'],
-  dustPalette: ['rgba(106,166,248,0.22)', 'rgba(134,185,252,0.18)', 'rgba(166,205,252,0.20)']
+  snow: {
+    far: 'rgba(130, 178, 245, 0.34)',
+    midA: 'rgba(155, 198, 252, 0.54)',
+    midB: 'rgba(255, 255, 255, 0.85)',
+    near: 'rgba(255, 255, 255, 0.94)',
+    nearTint: 'rgba(122, 174, 248, 0.62)'
+  }
 };
 
 const prefersReducedMotion = () =>
@@ -72,7 +79,6 @@ function shiftHex(hex, delta) {
 /**
  * Compiles 4 organic Cofounder-style 1:1 square pixel-bite SVG textures ONCE per theme
  * into CSS custom properties (--px-bite-0..3).
- * Replaces ~8,100 inline <rect> DOM nodes across 98 cards with 4 shared browser-cached textures!
  */
 function updateSharedPixelBiteTextures() {
   const [b1, b2, b3] = themeCache.bite;
@@ -120,9 +126,6 @@ function updateSharedPixelBiteTextures() {
   }
 }
 
-/**
- * Lightweight 1-element pixel-bite span (0 inline SVG/<rect> DOM nodes!).
- */
 export function buildPixelBiteSvg({
   seed = 1,
   className = 'px-bite-edge--card'
@@ -135,17 +138,19 @@ function refreshThemeCache() {
   const cs = getComputedStyle(document.documentElement);
   const read = (k, fb) => cs.getPropertyValue(k).trim() || fb;
   const theme = document.documentElement.getAttribute('data-theme') || 'light';
+  const isDark = theme === 'dark';
+
   themeCache = {
     theme,
     vars: {
-      '--bg': read('--bg', theme === 'light' ? '#f8fbff' : '#060b18'),
-      '--bg-alt': read('--bg-alt', theme === 'light' ? '#ddeaff' : '#112042'),
-      '--bg-tint': read('--bg-tint', theme === 'light' ? '#e7f1ff' : '#0d1831')
+      '--bg': read('--bg', isDark ? '#060b18' : '#f8fbff'),
+      '--bg-alt': read('--bg-alt', isDark ? '#112042' : '#ddeaff'),
+      '--bg-tint': read('--bg-tint', isDark ? '#0d1831' : '#e7f1ff')
     },
     bite: [
-      read('--bite-1', theme === 'light' ? '#ffffff' : '#0c1528'),
-      read('--bite-2', theme === 'light' ? '#f1f6ff' : '#142344'),
-      read('--bite-3', theme === 'light' ? '#e0ebfc' : '#1b2f59')
+      read('--bite-1', isDark ? '#0c1528' : '#ffffff'),
+      read('--bite-2', isDark ? '#142344' : '#f1f6ff'),
+      read('--bite-3', isDark ? '#1b2f59' : '#e0ebfc')
     ],
     accentPalette: [
       read('--accent-2', '#3b82f6'),
@@ -159,9 +164,22 @@ function refreshThemeCache() {
       read('--accent-cyan', '#67e8f9'),
       read('--accent-rose', '#f9a8d4')
     ],
-    dustPalette: theme === 'light'
-      ? ['rgba(96,165,250,0.22)', 'rgba(147,197,253,0.24)', 'rgba(59,130,246,0.16)']
-      : ['rgba(96,165,250,0.24)', 'rgba(147,197,253,0.20)', 'rgba(56,189,248,0.18)']
+    // Calibrated 16-bit Pixel-Art Winter Snow Palette (vivid cozy night snow in Dark, frosty ice-blue & white snow in Light!)
+    snow: isDark
+      ? {
+          far: 'rgba(138, 178, 232, 0.30)',
+          midA: 'rgba(194, 224, 255, 0.54)',
+          midB: 'rgba(232, 245, 255, 0.72)',
+          near: 'rgba(255, 255, 255, 0.86)',
+          nearTint: 'rgba(155, 214, 255, 0.56)'
+        }
+      : {
+          far: 'rgba(118, 166, 236, 0.28)',
+          midA: 'rgba(104, 158, 240, 0.44)',
+          midB: 'rgba(255, 255, 255, 0.82)',
+          near: 'rgba(255, 255, 255, 0.92)',
+          nearTint: 'rgba(116, 168, 246, 0.56)'
+        }
   };
   updateSharedPixelBiteTextures();
 }
@@ -191,32 +209,57 @@ export function refreshPixelBands() {
   drawPixelBands(true);
 }
 
-function initAmbientParticlesAndDust() {
-  ambParticles.length = 0;
-  dustMotes.length = 0;
-  const lite = isLitePerf();
-  const isMob = window.innerWidth < 640;
+/**
+ * Populate 3 depth layers of pixel-art snowflakes (far 2px mist, mid 3-4px blocks, near 5-6px pixel '+' crosses).
+ */
+function initPixelSnow() {
+  snowFar.length = 0;
+  snowMid.length = 0;
+  snowNear.length = 0;
 
-  const pxCount = isMob ? 10 : lite ? 15 : 24;
-  for (let i = 0; i < pxCount; i++) {
-    ambParticles.push({
-      x: Math.random(),
-      y: Math.random(),
-      sz: 5 + Math.floor(Math.random() * 4),
+  const w = window.innerWidth || 1280;
+  const h = window.innerHeight || 720;
+  const lite = isLitePerf();
+  const isMob = w < 640;
+
+  const farCount = isMob ? 18 : lite ? 24 : 38;
+  const midCount = isMob ? 14 : lite ? 20 : 32;
+  const nearCount = isMob ? 6 : lite ? 9 : 14;
+
+  for (let i = 0; i < farCount; i++) {
+    snowFar.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vy: 0.42 + Math.random() * 0.34,
+      vx: -0.22 + (Math.random() - 0.5) * 0.14,
       phase: Math.random() * Math.PI * 2,
-      colorIdx: i % 4
+      sway: 0.12 + Math.random() * 0.16,
+      sz: 2
     });
   }
 
-  const dustCount = isMob ? 10 : lite ? 14 : 22;
-  for (let i = 0; i < dustCount; i++) {
-    dustMotes.push({
-      x: Math.random(),
-      y: Math.random(),
-      sz: 2 + Math.floor(Math.random() * 2),
-      vx: (Math.random() - 0.5) * 0.00025,
-      vy: (Math.random() - 0.5) * 0.00025,
-      colorIdx: i % 3
+  for (let i = 0; i < midCount; i++) {
+    snowMid.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vy: 0.78 + Math.random() * 0.52,
+      vx: -0.34 + (Math.random() - 0.5) * 0.22,
+      phase: Math.random() * Math.PI * 2,
+      sway: 0.22 + Math.random() * 0.26,
+      sz: Math.random() > 0.55 ? 4 : 3,
+      bright: i % 2 === 0
+    });
+  }
+
+  for (let i = 0; i < nearCount; i++) {
+    snowNear.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vy: 1.25 + Math.random() * 0.65,
+      vx: -0.46 + (Math.random() - 0.5) * 0.28,
+      phase: Math.random() * Math.PI * 2,
+      sway: 0.32 + Math.random() * 0.32,
+      cross: i % 3 !== 0 // Mix of 16-bit pixel '+' star-flakes & bold 4px flakes
     });
   }
 }
@@ -251,9 +294,6 @@ export function spawnTapBurst(x, y) {
   wakeAmbientLoop();
 }
 
-/**
- * Paint a single pixel band using column-span merging to minimize fillRect calls.
- */
 function paintSingleBand(bs, w, h, creep) {
   const { canvas, ctx } = bs;
   const { theme, vars } = themeCache;
@@ -334,10 +374,6 @@ function paintSingleBand(bs, w, h, creep) {
   }
 }
 
-/**
- * Section dividers are static-baked ONCE (0 scroll redraws across the page!).
- * Only #jp-mountain-erode advances in 14 quantized pixel steps while Hero Stage 1 is on screen.
- */
 export function drawPixelBands(force = false) {
   const { theme } = themeCache;
   const openerEl = document.getElementById('hero-opener');
@@ -350,11 +386,11 @@ export function drawPixelBands(force = false) {
   for (let idx = 0; idx < bandStates.length; idx++) {
     const bs = bandStates[idx];
     if (!bs.ctx) continue;
-    if (!force && !bs.isHero) continue; // Static section bands NEVER redraw on scroll!
+    if (!force && !bs.isHero) continue;
 
     const rect = rects[idx];
     if (!rect || rect.width === 0 || rect.height === 0) continue;
-    if (!force && bs.isHero && rect.bottom < -40) continue; // Offscreen above viewport
+    if (!force && bs.isHero && rect.bottom < -40) continue;
 
     const step = bs.isHero ? Math.round(openerP * 14) : 0;
     const creep = bs.isHero ? (step / 14) * 0.36 : 0.02;
@@ -379,7 +415,10 @@ export function drawPixelBands(force = false) {
   }
 }
 
-function drawAmbientFrame(time) {
+/**
+ * Draw 3-depth 16-bit Pixel-Art Snowfall (snapped to crisp 2px pixel grid, batched fillStyle per depth!)
+ */
+function drawPixelSnowFrame(time, dtScale) {
   if (!ambCanvas || !ambCtx) return;
   const w = ambCanvas.width;
   const h = ambCanvas.height;
@@ -387,32 +426,81 @@ function drawAmbientFrame(time) {
 
   ambCtx.clearRect(0, 0, w, h);
   ambCtx.imageSmoothingEnabled = false;
+  ambCtx.globalAlpha = 1;
 
-  // 1. Subtle soft dust motes (merged from particles.js — saves an entire 1920x1080 canvas layer!)
-  const dustCols = themeCache.dustPalette;
-  for (let i = 0; i < dustMotes.length; i++) {
-    const d = dustMotes[i];
-    d.x = (d.x + d.vx + 1) % 1;
-    d.y = (d.y + d.vy + 1) % 1;
-    ambCtx.fillStyle = dustCols[d.colorIdx];
-    ambCtx.fillRect((d.x * w) | 0, (d.y * h) | 0, d.sz, d.sz);
+  const { snow } = themeCache;
+  const t = time * 0.0011;
+
+  // Layer 1: Far tiny 2x2px mist snow
+  ambCtx.fillStyle = snow.far;
+  for (let i = 0; i < snowFar.length; i++) {
+    const f = snowFar[i];
+    f.y += f.vy * dtScale;
+    f.x += (f.vx + Math.sin(t + f.phase) * f.sway) * dtScale;
+    if (f.y > h + 6) { f.y = -4; f.x = Math.random() * w; }
+    if (f.x < -6) f.x = w + 4;
+    else if (f.x > w + 6) f.x = -4;
+
+    // Snap to 2px pixel-art grid
+    const px = (f.x | 0) & ~1;
+    const py = (f.y | 0) & ~1;
+    ambCtx.fillRect(px, py, f.sz, f.sz);
   }
 
-  // 2. Crisp pastel pixelitos
-  const colors = themeCache.accentPalette;
-  for (let i = 0; i < ambParticles.length; i++) {
-    const p = ambParticles[i];
-    const driftX = Math.sin(time * 0.00065 + p.phase) * 11;
-    const px = (((p.x * w + driftX) % w) + w) % w;
-    const py = p.y * h;
-    const twinkle = 0.65 + 0.35 * Math.sin(time * 0.0016 + p.phase);
+  // Layer 2A: Mid cool-frost squares
+  ambCtx.fillStyle = snow.midA;
+  for (let i = 0; i < snowMid.length; i++) {
+    const f = snowMid[i];
+    f.y += f.vy * dtScale;
+    f.x += (f.vx + Math.sin(t * 1.15 + f.phase) * f.sway) * dtScale;
+    if (f.y > h + 8) { f.y = -6; f.x = Math.random() * w; }
+    if (f.x < -8) f.x = w + 6;
+    else if (f.x > w + 8) f.x = -6;
 
-    ambCtx.fillStyle = colors[p.colorIdx];
-    ambCtx.globalAlpha = 0.34 * twinkle;
-    ambCtx.fillRect(px | 0, py | 0, p.sz, p.sz);
+    if (!f.bright) {
+      const px = (f.x | 0) & ~1;
+      const py = (f.y | 0) & ~1;
+      ambCtx.fillRect(px, py, f.sz, f.sz);
+    }
   }
 
-  // 3. Interactive tap pixel bursts
+  // Layer 2B: Mid bright snow squares
+  ambCtx.fillStyle = snow.midB;
+  for (let i = 0; i < snowMid.length; i++) {
+    const f = snowMid[i];
+    if (f.bright) {
+      const px = (f.x | 0) & ~1;
+      const py = (f.y | 0) & ~1;
+      ambCtx.fillRect(px, py, f.sz, f.sz);
+    }
+  }
+
+  // Layer 3: Near hero 16-bit pixel-art '+' cross snowflakes & crisp frost cubes
+  for (let i = 0; i < snowNear.length; i++) {
+    const f = snowNear[i];
+    f.y += f.vy * dtScale;
+    f.x += (f.vx + Math.sin(t * 1.3 + f.phase) * f.sway) * dtScale;
+    if (f.y > h + 10) { f.y = -8; f.x = Math.random() * w; }
+    if (f.x < -10) f.x = w + 8;
+    else if (f.x > w + 10) f.x = -8;
+
+    const px = (f.x | 0) & ~1;
+    const py = (f.y | 0) & ~1;
+
+    if (f.cross) {
+      // Soft icy outer arms + pure bright pixel core (classic retro winter pixel art!)
+      ambCtx.fillStyle = snow.nearTint;
+      ambCtx.fillRect(px - 2, py, 6, 2);
+      ambCtx.fillRect(px, py - 2, 2, 6);
+      ambCtx.fillStyle = snow.near;
+      ambCtx.fillRect(px, py, 2, 2);
+    } else {
+      ambCtx.fillStyle = snow.near;
+      ambCtx.fillRect(px, py, 4, 4);
+    }
+  }
+
+  // Interactive tap pixel bursts
   for (let i = burstParticles.length - 1; i >= 0; i--) {
     const b = burstParticles[i];
     b.x += b.vx;
@@ -428,7 +516,7 @@ function drawAmbientFrame(time) {
     ambCtx.fillRect(b.x | 0, b.y | 0, b.sz, b.sz);
   }
 
-  // 4. Cursor sparkle trail (GPU desktop only)
+  // Subtle cursor pixel sparkle trail (GPU desktop only)
   for (let i = trailParticles.length - 1; i >= 0; i--) {
     const tp = trailParticles[i];
     tp.x += tp.vx;
@@ -455,20 +543,16 @@ function ambientStep(time) {
   const lite = isLitePerf();
   const hasFX = burstParticles.length > 0 || trailParticles.length > 0;
 
-  // CRITICAL FOR LOW-END CPU SCROLL: Never clear/repaint the fullscreen background canvas
-  // during active scroll unless an interactive tap burst is mid-flight!
-  // Letting the fixed canvas stay static during scroll enables <1ms hardware/CPU scroll-blit!
-  if (!isScrollingNow || hasFX) {
-    const interval = hasFX ? 16 : 42; // 60fps bursts, ~24fps gentle idle twinkle
-    if (time - lastAmbTime >= interval) {
+  // Pause background snow ticks only during active scroll ticks on CPU-lite so scroll-blit stays 60fps;
+  // resume crisp pixel-art snowfall immediately!
+  if (!isScrollingNow || !lite || hasFX) {
+    const interval = hasFX ? 16 : lite ? 42 : 33; // 24fps retro pixel-art snow on CPU/mobile, 30fps on GPU
+    const elapsed = time - lastAmbTime;
+    if (elapsed >= interval) {
+      const dtScale = Math.min(2.4, Math.max(0.6, elapsed / 33));
       lastAmbTime = time;
-      drawAmbientFrame(time);
+      drawPixelSnowFrame(time, dtScale);
     }
-  }
-
-  if (lite && !hasFX) {
-    ambRaf = null;
-    return;
   }
 
   ambRaf = requestAnimationFrame(ambientStep);
@@ -477,6 +561,7 @@ function ambientStep(time) {
 function wakeAmbientLoop() {
   if (prefersReducedMotion() || document.hidden) return;
   if (!ambRaf) {
+    lastAmbTime = performance.now();
     ambRaf = requestAnimationFrame(ambientStep);
   }
 }
@@ -540,11 +625,89 @@ export function firePixelWave(onMid, duration = 520) {
   txRaf = requestAnimationFrame(step);
 }
 
+/**
+ * Lightweight, directional stage-scoped pixel transition for 4K Lightbox ← / → navigation.
+ * Only paints inside the preview stage (not fullscreen), cancels cleanly on rapid clicks,
+ * and stays silky 60fps even on low-end CPUs.
+ */
+export function fireStagePixelWave(canvas, dir = 1, onMid, duration = 270) {
+  if (prefersReducedMotion() || !canvas) {
+    if (onMid) onMid();
+    return;
+  }
+
+  if (canvas._waveRaf) {
+    cancelAnimationFrame(canvas._waveRaf);
+    canvas._waveRaf = 0;
+  }
+
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(1, Math.round(rect.width));
+  const h = Math.max(1, Math.round(rect.height));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    if (onMid) onMid();
+    return;
+  }
+  ctx.imageSmoothingEnabled = false;
+
+  const sz = isLitePerf() ? 28 : 22;
+  const cols = Math.ceil(w / sz);
+  const rows = Math.ceil(h / sz);
+  const palette = themeCache.burstPalette;
+  const tiles = [];
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const colProg = dir >= 0 ? c / Math.max(1, cols - 1) : 1 - c / Math.max(1, cols - 1);
+      tiles.push({
+        x: c * sz,
+        y: r * sz,
+        d: colProg * 0.48 + Math.random() * 0.24,
+        col: palette[(Math.random() * palette.length) | 0]
+      });
+    }
+  }
+
+  const start = performance.now();
+  let swapped = false;
+
+  function step(now) {
+    const p = (now - start) / duration;
+    ctx.clearRect(0, 0, w, h);
+
+    if (p >= 0.44 && !swapped) {
+      swapped = true;
+      if (onMid) onMid();
+    }
+
+    if (p <= 1) {
+      for (let i = 0; i < tiles.length; i++) {
+        const t = tiles[i];
+        if (p * 1.65 > t.d && (p - 0.44) * 2.15 < t.d) {
+          ctx.fillStyle = t.col;
+          ctx.fillRect(t.x, t.y, sz + 1, sz + 1);
+        }
+      }
+      canvas._waveRaf = requestAnimationFrame(step);
+    } else {
+      ctx.clearRect(0, 0, w, h);
+      canvas._waveRaf = 0;
+    }
+  }
+
+  canvas._waveRaf = requestAnimationFrame(step);
+}
+
 export function initPixelEngine() {
   if (initialized) return;
   initialized = true;
 
-  // Hide legacy duplicate #particles-canvas since dust motes are now unified on #ambientPixelCanvas
   const legacyParticles = document.getElementById('particles-canvas');
   if (legacyParticles) legacyParticles.style.display = 'none';
 
@@ -554,18 +717,16 @@ export function initPixelEngine() {
 
   refreshThemeCache();
   resizeAmbientCanvas();
-  initAmbientParticlesAndDust();
+  initPixelSnow();
   refreshPixelBands();
-  drawAmbientFrame(performance.now());
+  drawPixelSnowFrame(performance.now(), 1);
 
   new MutationObserver(() => {
     refreshThemeCache();
     drawPixelBands(true);
-    drawAmbientFrame(performance.now());
+    drawPixelSnowFrame(performance.now(), 0);
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-  // Pause fullscreen ambient canvas repainting DURING scroll so CPU scroll-blit stays 60fps;
-  // only update #jp-mountain-erode when near the top of the page!
   window.addEventListener(
     'scroll',
     () => {
@@ -573,7 +734,7 @@ export function initPixelEngine() {
       clearTimeout(scrollIdleTimer);
       scrollIdleTimer = setTimeout(() => {
         isScrollingNow = false;
-      }, 140);
+      }, 110);
 
       if (window.scrollY < window.innerHeight * 1.35 && !heroScrollTicking) {
         heroScrollTicking = true;
@@ -630,19 +791,19 @@ export function initPixelEngine() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       resizeAmbientCanvas();
-      initAmbientParticlesAndDust();
+      initPixelSnow();
       drawPixelBands(true);
-      drawAmbientFrame(performance.now());
+      drawPixelSnowFrame(performance.now(), 0);
     }, 180);
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !isLitePerf()) {
+    if (!document.hidden) {
       wakeAmbientLoop();
     }
   });
 
-  if (!isLitePerf() && !prefersReducedMotion()) {
+  if (!prefersReducedMotion()) {
     wakeAmbientLoop();
   }
 }

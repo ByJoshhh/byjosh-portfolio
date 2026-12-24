@@ -143,7 +143,6 @@ export function initScrollChoreography() {
     }
 
     const parallaxUpdates = [];
-    const pxDriftUpdates = [];
     if (!isLite) {
       const pNodes = document.querySelectorAll('[data-parallax]');
       for (let i = 0; i < pNodes.length; i++) {
@@ -153,16 +152,6 @@ export function initScrollChoreography() {
         const speed = parseFloat(el.getAttribute('data-parallax') || '0');
         const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
         parallaxUpdates.push([el, `${Math.round(centerOffset * speed)}px`]);
-      }
-
-      const dNodes = document.querySelectorAll('[data-px-drift]');
-      for (let i = 0; i < dNodes.length; i++) {
-        const el = dNodes[i];
-        const r = el.getBoundingClientRect();
-        if (r.bottom < -80 || r.top > vh + 80) continue;
-        const dir = parseFloat(el.dataset.pxDrift || '1');
-        const norm = (r.top - vh * 0.5) / vh;
-        pxDriftUpdates.push([el, Math.round(norm * 18 * dir)]);
       }
     }
 
@@ -190,10 +179,6 @@ export function initScrollChoreography() {
 
     for (let i = 0; i < parallaxUpdates.length; i++) {
       parallaxUpdates[i][0].style.setProperty('--parallax-y', parallaxUpdates[i][1]);
-    }
-
-    for (let i = 0; i < pxDriftUpdates.length; i++) {
-      pxDriftUpdates[i][0].style.transform = `translate3d(0, ${pxDriftUpdates[i][1]}px, 0)`;
     }
   };
 

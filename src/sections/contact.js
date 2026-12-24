@@ -15,7 +15,6 @@ export function initContact() {
         <!-- Left Column: Direct Contact, Payment, Socials & Real Mascot GIFs -->
         <div class="contact__left">
           <div class="sec-head-wrap" style="margin-bottom: 12px;">
-            <div class="head-pixelitos" data-px-drift="1"><i></i><i></i><i></i><i></i></div>
             <span class="chapter-num">07 &mdash; <span class="lang-en">Let's Create</span><span class="lang-es">Hablemos</span></span>
             <h2 class="section__title"><span class="lang-en">Get in <span class="blue">touch</span></span><span class="lang-es">Ponte en <span class="blue">contacto</span></span></h2>
           </div>

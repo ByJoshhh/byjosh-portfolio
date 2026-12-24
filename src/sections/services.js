@@ -11,7 +11,6 @@ export function initServices() {
     <div class="container">
       <div class="sec-head-row fade-up">
         <div class="sec-head-wrap">
-          <div class="head-pixelitos" data-px-drift="1"><i></i><i></i><i></i><i></i></div>
           <span class="chapter-num">03 &mdash; <span class="lang-en">Disciplines</span><span class="lang-es">Especialidades</span></span>
           <h2 class="section__title"><span class="lang-en">What I <span class="blue">craft</span></span><span class="lang-es">Lo que <span class="blue">creo</span></span></h2>
         </div>

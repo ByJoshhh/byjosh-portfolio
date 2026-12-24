@@ -3461,7 +3461,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -3474,20 +3474,51 @@ body {
   pointer-events: none;
 }
 
-#particles-canvas { z-index: 1; opacity: 0.24; }
+#particles-canvas { display: none; }
 #sakura-container { z-index: 3; }
 .sakura-decor { z-index: 2; opacity: 0.16; }
 
+/* Do NOT create a wrapper stacking context so #ambientPixelCanvas (z-index: 2)
+   falls visibly across EVERY section's background while staying behind all .container cards (z-index: 4)! */
 .page-shell {
   position: relative;
-  z-index: 2;
   width: 100%;
 }
 
-/* Alternating Section Surfaces matching Pixel Band Dividers */
-section {
+/* Alternating Section Surfaces — NEVER create a stacking context on <section> so
+   #ambientPixelCanvas (z-index: 2) snow falls visibly over EVERY section background,
+   while all inner .container cards & text sit cleanly in front at z-index: 4! */
+section,
+footer,
+.hero,
+.projects,
+.about,
+.services,
+.pricing,
+.reviews,
+.faq,
+.contact,
+#footer {
   position: relative;
-  z-index: 2;
+  z-index: auto !important;
+  contain: none !important;
+  content-visibility: visible !important;
+}
+.container,
+.marquee-wrap,
+.footer__container {
+  position: relative;
+  z-index: 4;
+}
+.projects > .container,
+.about > .container,
+.services > .container,
+.pricing > .container,
+.reviews > .container,
+.faq > .container,
+.contact > .container {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
 }
 .section--tint {
   background: var(--bg-tint);
@@ -3503,8 +3534,6 @@ section {
 .faq,
 .contact {
   padding: 66px 0 118px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 680px;
 }
 
 /* ==========================================================================
@@ -3547,7 +3576,7 @@ section {
   margin-top: -96px;
   overflow: hidden;
   pointer-events: none;
-  z-index: 8;
+  z-index: 1;
 }
 .pixel-band-wrap.tall {
   height: 132px;
@@ -3625,26 +3654,6 @@ canvas.pixel-band {
   width: fit-content;
   align-self: flex-start;
 }
-.head-pixelitos {
-  position: absolute;
-  top: -6px;
-  right: -28px;
-  display: grid;
-  grid-template-columns: repeat(2, 6px);
-  gap: 3px;
-  pointer-events: none;
-  will-change: transform;
-}
-.head-pixelitos i {
-  width: 6px;
-  height: 6px;
-  display: block;
-  background: var(--accent);
-  opacity: 0.8;
-}
-.head-pixelitos i:nth-child(2) { background: var(--accent-cyan); opacity: 0.7; }
-.head-pixelitos i:nth-child(3) { background: transparent; }
-.head-pixelitos i:nth-child(4) { background: var(--accent-rose); opacity: 0.75; }
 
 .chapter-num {
   display: inline-block;
@@ -4294,7 +4303,6 @@ canvas.pixel-band {
 /* Stage 2: Rising Showcase Revealed Smoothly as User Scrolls */
 .hero-reveal-stage {
   position: relative;
-  z-index: 4;
   padding-top: 12px;
   padding-bottom: 128px;
 }
@@ -4743,7 +4751,8 @@ body.loaded .hero-beat-reel { opacity: 1; transform: translateY(0) scale(1); }
   position: relative;
   border-radius: var(--r-sm);
   overflow: hidden;
-  background: rgba(7, 13, 28, 0.2);
+  background: rgba(7, 13, 28, 0.24);
+  min-height: min(44vh, 340px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4755,7 +4764,29 @@ body.loaded .hero-beat-reel { opacity: 1; transform: translateY(0) scale(1); }
   object-fit: contain;
   border-radius: var(--r-sm);
   box-shadow: none;
-  transform: none !important;
+  transform: none;
+}
+.lightbox__stage img.lb-enter-next {
+  animation: lbSlideNext 0.32s var(--ease-spring) both;
+}
+.lightbox__stage img.lb-enter-prev {
+  animation: lbSlidePrev 0.32s var(--ease-spring) both;
+}
+@keyframes lbSlideNext {
+  from { opacity: 0.45; transform: translate3d(24px, 0, 0) scale(0.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes lbSlidePrev {
+  from { opacity: 0.45; transform: translate3d(-24px, 0, 0) scale(0.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.lightbox__fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
 }
 .lightbox__foot {
   display: flex;
@@ -4773,9 +4804,12 @@ body.loaded .hero-beat-reel { opacity: 1; transform: translateY(0) scale(1); }
   gap: 8px;
 }
 .lightbox__nav-btn {
-  min-height: 36px;
-  padding: 0 14px;
-  font-size: 0.85rem;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.92rem;
 }
 
 /* ==========================================================================
@@ -5325,7 +5359,7 @@ body.loaded .hero-beat-reel { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 html[data-perf="lite"] #sakura-container {
-  z-index: 1;
+  z-index: 2;
 }
 html[data-perf="lite"] .glow-orb {
   animation: none !important;
@@ -5446,7 +5480,8 @@ html[data-perf="lite"] .mp-glow {
   .contact__mini-walker { width: 64px; }
   .lightbox { padding: 12px; }
   .lightbox__card { padding: 14px; }
-  .lightbox__nav-btn { min-height: 42px; padding: 0 18px; }
+  .lightbox__stage { min-height: min(36vh, 240px); }
+  .lightbox__nav-btn { width: 42px; height: 42px; min-height: 42px; padding: 0; }
 }
 
 /* Native-App Horizontal Touch Swipe Filter Strip on Phones (Saves 150px Vertical Space!) */

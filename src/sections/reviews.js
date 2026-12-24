@@ -14,7 +14,6 @@ export async function initReviews() {
     <div class="container">
       <div class="sec-head-row fade-up">
         <div class="sec-head-wrap">
-          <div class="head-pixelitos" data-px-drift="1"><i></i><i></i><i></i><i></i></div>
           <span class="chapter-num">05 &mdash; <span class="lang-en">Client Voices</span><span class="lang-es">Testimonios</span></span>
           <h2 class="section__title" style="margin: 0;">
             <span class="lang-en">Client <span class="blue">Reviews</span></span>

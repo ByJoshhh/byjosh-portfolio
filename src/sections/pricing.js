@@ -75,7 +75,6 @@ export function renderPricing(section, plans) {
     <div class="container">
       <div class="sec-head-row fade-up">
         <div class="sec-head-wrap">
-          <div class="head-pixelitos" data-px-drift="-1"><i></i><i></i><i></i><i></i></div>
           <span class="chapter-num">04 &mdash; <span class="lang-en">Commissions</span><span class="lang-es">Tarifas</span></span>
           <h2 class="section__title"><span class="lang-en">Commission <span class="blue">Menu</span></span><span class="lang-es">Menú de <span class="blue">Comisiones</span></span></h2>
         </div>

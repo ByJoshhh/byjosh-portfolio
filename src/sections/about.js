@@ -11,7 +11,6 @@ export function initAbout() {
       <div class="about__content">
         <div class="about__left fade-up">
           <div class="sec-head-wrap">
-            <div class="head-pixelitos" data-px-drift="-1"><i></i><i></i><i></i><i></i></div>
             <span class="chapter-num">02 &mdash; <span class="lang-en">Who Is</span><span class="lang-es">Quién Soy</span></span>
             <h2 class="section__title about__headline">
               <span class="lang-en">About <span class="blue">Me</span></span>

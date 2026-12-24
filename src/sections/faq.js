@@ -53,7 +53,6 @@ export function initFaq() {
       <div class="faq__layout">
         <div class="faq__intro fade-up">
           <div class="sec-head-wrap">
-            <div class="head-pixelitos" data-px-drift="-1"><i></i><i></i><i></i><i></i></div>
             <span class="chapter-num">06 &mdash; <span class="lang-en">Got Doubts?</span><span class="lang-es">¿Tienes Dudas?</span></span>
             <h2 class="section__title"><span class="lang-en">Frequently Asked <span class="blue">Questions</span></span><span class="lang-es">Preguntas <span class="blue">Frecuentes</span></span></h2>
           </div>

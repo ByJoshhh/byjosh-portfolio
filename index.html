@@ -98,10 +98,9 @@
         </div>
         <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
       </div>
-      <div class="lightbox__stage">
-        <span class="corner-px tl"></span><span class="corner-px tr"></span>
-        <span class="corner-px bl"></span><span class="corner-px br"></span>
-        <img id="lightbox-img" src="" alt="Full Size Project">
+      <div class="lightbox__stage" id="lightbox-stage">
+        <img id="lightbox-img" src="" alt="Full Size Project" decoding="async">
+        <canvas class="lightbox__fx" id="lightbox-fx" aria-hidden="true"></canvas>
       </div>
       <div class="lightbox__foot">
         <span class="mono lightbox__counter tabular" id="lightbox-counter">1 / 1</span>

@@ -3,7 +3,7 @@
  */
 import { scrollObserver } from '../utils/animations.js';
 import { getDynamicProjects, getCategories } from '../utils/cmsDB.js';
-import { firePixelWave, buildPixelBiteSvg } from '../utils/pixelEngine.js';
+import { firePixelWave, fireStagePixelWave, buildPixelBiteSvg } from '../utils/pixelEngine.js';
 import { isLitePerf } from '../utils/perfMode.js';
 
 const STATIC_DATA = [
@@ -184,7 +184,6 @@ export function renderProjectsGallery(section, data, categories) {
       <div class="projects__top-bar">
         <div class="sec-head-row fade-up">
           <div class="sec-head-wrap">
-            <div class="head-pixelitos" data-px-drift="1"><i></i><i></i><i></i><i></i></div>
             <span class="chapter-num">01 &mdash; <span class="lang-en">Archive</span><span class="lang-es">Galería</span></span>
             <h2 class="section__title"><span class="lang-en">Selected <span class="blue">Works</span></span><span class="lang-es">Obras <span class="blue">Seleccionadas</span></span></h2>
           </div>
@@ -296,18 +295,37 @@ export function renderProjectsGallery(section, data, categories) {
 
   const lightbox = document.getElementById('lightbox');
   const lbImg = document.getElementById('lightbox-img');
+  const lbFx = document.getElementById('lightbox-fx');
   const lbTitle = document.getElementById('lightbox-title');
   const lbCat = document.getElementById('lightbox-cat');
   const lbCounter = document.getElementById('lightbox-counter');
   const lbPrev = document.getElementById('lightbox-prev');
   const lbNext = document.getElementById('lightbox-next');
   const closeLb = document.getElementById('lightbox-close');
+  const preloaded4K = new Map();
 
   function loadImg(img) {
     if (img && img.dataset.src) {
       img.src = img.dataset.src;
       delete img.dataset.src;
     }
+  }
+
+  function preloadFullUrl(url) {
+    if (!url || preloaded4K.has(url)) return;
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = url;
+    preloaded4K.set(url, im);
+    if (typeof im.decode === 'function') im.decode().catch(() => {});
+  }
+
+  function getActiveCategoryText(card) {
+    const tagEl = card.querySelector('.project-card__category-tag');
+    if (!tagEl) return '4K ARTWORK';
+    const isEs = document.body.classList.contains('lang-es');
+    const activeSpan = tagEl.querySelector(isEs ? '.lang-es' : '.lang-en');
+    return (activeSpan?.textContent || tagEl.textContent || '4K ARTWORK').trim();
   }
 
   const imgObserver = new IntersectionObserver((entries) => {
@@ -321,29 +339,75 @@ export function renderProjectsGallery(section, data, categories) {
 
   let visibleCards = cards.filter((c) => c.dataset.categories.split(',').includes('featured'));
   let activeLightboxIdx = 0;
+  let lbLoadToken = 0;
 
-  function showLightboxAt(index, withWave = false) {
+  function showLightboxAt(index, { mode = 'open', dir = 1 } = {}) {
     if (!visibleCards.length || !lightbox || !lbImg) return;
     activeLightboxIdx = (index + visibleCards.length) % visibleCards.length;
     const card = visibleCards[activeLightboxIdx];
     const img = card.querySelector('img');
     loadImg(img);
+
     const fullSrc = card.dataset.fullImage || img?.dataset.full || img?.src;
+    const thumbSrc = img?.currentSrc || img?.src || fullSrc;
     const title = card.dataset.title || img?.alt || 'Artwork';
-    const catText = card.querySelector('.project-card__category-tag')?.textContent?.trim() || '4K ARTWORK';
+    const catText = getActiveCategoryText(card);
+    const token = ++lbLoadToken;
+
+    // Warm-preload adjacent ±1 full 4K artworks in background so ← / → feels instant!
+    const prevCard = visibleCards[(activeLightboxIdx - 1 + visibleCards.length) % visibleCards.length];
+    const nextCard = visibleCards[(activeLightboxIdx + 1) % visibleCards.length];
+    if (prevCard) preloadFullUrl(prevCard.dataset.fullImage);
+    if (nextCard) preloadFullUrl(nextCard.dataset.fullImage);
 
     const applyContent = () => {
-      if (fullSrc) lbImg.src = fullSrc;
+      if (token !== lbLoadToken) return;
+
+      // Progressive instant swap: if full 4K is already decoded show it immediately,
+      // otherwise display crisp cached thumbnail first and upgrade smoothly once 4K decodes!
+      const cached = fullSrc ? preloaded4K.get(fullSrc) : null;
+      if (cached && cached.complete && cached.naturalWidth > 0) {
+        lbImg.src = fullSrc;
+      } else {
+        if (thumbSrc) lbImg.src = thumbSrc;
+        if (fullSrc && fullSrc !== thumbSrc) {
+          const hi = new Image();
+          hi.decoding = 'async';
+          hi.src = fullSrc;
+          preloaded4K.set(fullSrc, hi);
+          const commitHi = () => {
+            if (token === lbLoadToken && lightbox.classList.contains('active')) {
+              lbImg.src = fullSrc;
+            }
+          };
+          if (typeof hi.decode === 'function') {
+            hi.decode().then(commitHi).catch(() => { hi.onload = commitHi; });
+          } else {
+            hi.onload = commitHi;
+          }
+        }
+      }
+
       lbImg.alt = title;
       if (lbTitle) lbTitle.textContent = title;
       if (lbCat) lbCat.textContent = catText.toUpperCase();
       if (lbCounter) lbCounter.textContent = `${activeLightboxIdx + 1} / ${visibleCards.length}`;
+
+      if (mode === 'slide') {
+        lbImg.classList.remove('lb-enter-next', 'lb-enter-prev');
+        void lbImg.offsetWidth;
+        lbImg.classList.add(dir >= 0 ? 'lb-enter-next' : 'lb-enter-prev');
+      }
+
       lightbox.classList.add('active');
       lightbox.setAttribute('aria-hidden', 'false');
     };
 
-    if (withWave) {
-      firePixelWave(applyContent, 380);
+    if (mode === 'open') {
+      preloadFullUrl(fullSrc);
+      firePixelWave(applyContent, 360);
+    } else if (mode === 'slide') {
+      fireStagePixelWave(lbFx, dir, applyContent, 260);
     } else {
       applyContent();
     }
@@ -353,23 +417,28 @@ export function renderProjectsGallery(section, data, categories) {
     cards.forEach((card) => {
       card.addEventListener('click', () => {
         const idx = visibleCards.indexOf(card);
-        showLightboxAt(idx >= 0 ? idx : 0, true);
+        showLightboxAt(idx >= 0 ? idx : 0, { mode: 'open', dir: 1 });
       });
     });
 
     const closeLightbox = () => {
+      lbLoadToken++;
+      if (lbFx?._waveRaf) {
+        cancelAnimationFrame(lbFx._waveRaf);
+        lbFx._waveRaf = 0;
+      }
       lightbox.classList.remove('active');
       lightbox.setAttribute('aria-hidden', 'true');
       setTimeout(() => {
         if (!lightbox.classList.contains('active')) {
           lbImg.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
         }
-      }, 280);
+      }, 260);
     };
 
     closeLb.onclick = closeLightbox;
-    if (lbPrev) lbPrev.onclick = () => showLightboxAt(activeLightboxIdx - 1, false);
-    if (lbNext) lbNext.onclick = () => showLightboxAt(activeLightboxIdx + 1, false);
+    if (lbPrev) lbPrev.onclick = () => showLightboxAt(activeLightboxIdx - 1, { mode: 'slide', dir: -1 });
+    if (lbNext) lbNext.onclick = () => showLightboxAt(activeLightboxIdx + 1, { mode: 'slide', dir: 1 });
     lightbox.onclick = (e) => {
       if (e.target === lightbox) closeLightbox();
     };
