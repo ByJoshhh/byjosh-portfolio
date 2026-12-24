@@ -102,7 +102,7 @@ export function initContact() {
             </p>
           </div>
 
-          <input type="hidden" name="access_key" value="48ac47a8-077b-4431-ac61-a6fb68fa626b">
+          <input type="hidden" name="access_key" value="06b56e4c-3ad8-4f44-a701-ee33ac1406c9">
           <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
 
           <div class="form-row">
